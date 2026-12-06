@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Пряное медовое печенье — Для мамы</title>
+<style>
+  /* --- БАЗОВЫЕ ПЕРЕМЕННЫЕ И ШРИФТЫ --- */
+  :root {
+    --bg-gradient: linear-gradient(160deg, #fdfbf7 0%, #f2e8da 100%);
+    --card: #ffffff;
+    --brown: #4a2811;
+    --caramel: #b85d19;
+    --caramel-dark: #8c410d;
+    --cream: #f7ebdb;
+    --text-muted: #8a6e5a;
+    --shadow-soft: 0 8px 24px rgba(74, 40, 17, 0.08);
+    --shadow-btn: 0 8px 20px rgba(184, 93, 25, 0.25);
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  
+  body { 
+    background: var(--bg-gradient); 
+    color: var(--brown); 
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  /* --- ГЛАВНЫЙ ЭКРАН --- */
+  #home { 
+    padding: 24px 20px 110px; 
+    max-width: 520px; 
+    margin: 0 auto; 
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  #home.hidden { opacity: 0; transform: scale(0.98); pointer-events: none; }
+
+  /* Шапка с холстом */
+  .hero-section {
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-soft);
+    background: #fff;
+    border: 1px solid rgba(255,255,255,0.6);
+  }
+  canvas.hero-canvas { 
+    width: 100%; height: 180px; display: block; 
+    border-bottom: 1px solid rgba(74,40,17,0.05);
+  }
+  
+  .hero-text { padding: 20px 20px 24px; text-align: center; }
+  h1 { 
+    font-size: 26px; 
+    font-weight: 800; 
+    letter-spacing: -0.5px;
+    margin-bottom: 6px; 
+    color: var(--caramel-dark);
+  }
+  .sub { 
+    font-size: 15px; 
+    color: var(--text-muted); 
+    line-height: 1.4;
+  }
+
+  /* Переключатель порций (Segmented Control) */
+  .portions-wrap {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 6px;
+    border-radius: 20px;
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.03), 0 4px 12px rgba(74,40,17,0.04);
+    border: 1px solid rgba(255,255,255,0.8);
+  }
+  .p-btn {
+    flex: 1;
+    padding: 12px 0;
+    border-radius: 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .p-btn.active {
+    background: var(--card);
+    color: var(--caramel);
+    box-shadow: 0 4px 10px rgba(74,40,17,0.08);
+    transform: translateY(-1px);
+  }
+
+  /* Заголовок списка */
+  .list-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 12px; padding: 0 4px;
+  }
+  .list-header h2 { font-size: 18px; font-weight: 800; }
+  .list-header span { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Карточка со списком ингредиентов */
+  .list { 
+    background: var(--card); 
+    border-radius: 24px; 
+    padding: 8px 20px; 
+    box-shadow: var(--shadow-soft); 
+    border: 1px solid rgba(255,255,255,0.8);
+  }
+  .item { 
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 0; 
+    border-bottom: 1px dashed rgba(184, 93, 25, 0.2); 
+    font-size: 15px; 
+    cursor: pointer;
+    transition: opacity 0.3s;
+  }
+  .item:last-child { border: none; }
+  
+  /* Кастомный чекбокс */
+  .item-left { display: flex; align-items: center; gap: 12px; }
+  .checkbox {
+    width: 22px; height: 22px;
+    border-radius: 8px;
+    border: 2px solid var(--cream);
+    background: var(--cream);
+    display: flex; justify-content: center; align-items: center;
+    transition: all 0.2s;
+  }
+  .checkbox svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.2s; }
+  .item.checked .checkbox { background: var(--caramel); border-color: var(--caramel); }
+  .item.checked .checkbox svg { opacity: 1; }
+  .item.checked span { text-decoration: line-through; color: var(--text-muted); }
+  
+  .item b { font-weight: 700; color: var(--caramel-dark); font-variant-numeric: tabular-nums; }
+
+  /* Главная кнопка запуска */
+  .start-btn {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 40px); max-width: 480px; padding: 20px;
+    background: linear-gradient(135deg, #d17426, #a34d0f); color: #fff; border: none;
+    border-radius: 20px; font-size: 18px; font-weight: 800; letter-spacing: 0.3px;
+    box-shadow: var(--shadow-btn); cursor: pointer; z-index: 10;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .start-btn:active { transform: translateX(-50%) scale(0.97); box-shadow: 0 4px 10px rgba(163,77,15,0.3); }
+
+  /* --- ЭКРАН ГОТОВКИ --- */
+  #cook {
+    position: fixed; inset: 0; 
+    background: var(--bg-gradient); height: 100dvh;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px 20px 24px; 
+    opacity: 0; pointer-events: none; 
+    transition: opacity 0.4s ease;
+    z-index: 50;
+  }
+  #cook.active { opacity: 1; pointer-events: auto; }
+
+  /* Верхняя панель */
+  .top-bar { display: flex; justify-content: space-between; align-items: center; }
+  
+  .badge { 
+    background: var(--card); padding: 8px 14px; border-radius: 14px; 
+    font-size: 13px; font-weight: 800; color: var(--caramel-dark);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid rgba(255,255,255,0.8);
+  }
+  
+  .mic-pill { 
+    display: flex; align-items: center; gap: 8px; 
+    background: #e8f5e9; color: #1b5e20; padding: 8px 14px; 
+    border-radius: 14px; font-size: 12px; font-weight: 800;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .dot { 
+    width: 8px; height: 8px; background: #2e7d32; border-radius: 50%; 
+    animation: pulse 1.4s infinite; box-shadow: 0 0 0 3px rgba(46,125,50,0.2);
+  }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.6; } }
+
+  /* Сцена */
+  .stage-wrap {
+    width: 100%; max-width: 400px; margin: 12px auto; position: relative;
+    border-radius: 28px; 
+    box-shadow: 0 16px 40px rgba(74,40,17,0.15), 0 4px 12px rgba(0,0,0,0.05); 
+    overflow: hidden;
+    border: 4px solid #fff;
+    background: #3b2313;
+    transform: translateZ(0); /* Ускорение */
+  }
+  #scene { width: 100%; height: 240px; display: block; }
+  
+  /* Плашки поверх сцены (Glassmorphism) */
+  .info-tag {
+    position: absolute; top: 12px; left: 12px; 
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    padding: 6px 12px; border-radius: 12px; 
+    font-size: 12px; font-weight: 800; color: var(--caramel-dark);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 2;
+  }
+  .replay-btn {
+    position: absolute; top: 12px; right: 12px; 
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: none; border-radius: 12px; padding: 6px 10px; 
+    font-size: 14px; font-weight: 800; color: var(--caramel-dark); 
+    cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 2;
+    transition: transform 0.2s;
+  }
+  .replay-btn:active { transform: scale(0.9); }
+
+  /* Текстовый блок */
+  .text-box { text-align: center; padding: 0 10px; margin-top: 8px; }
+  .step-title { font-size: 22px; font-weight: 800; color: var(--brown); margin-bottom: 8px; line-height: 1.2; }
+  .step-desc { font-size: 16px; line-height: 1.45; color: var(--text-muted); font-weight: 500; }
+
+  /* Таймер */
+  .timer-box {
+    display: none; margin: 16px auto 0; 
+    background: var(--card); border: 2px solid var(--caramel);
+    border-radius: 16px; padding: 10px 20px; 
+    font-size: 18px; font-weight: 800; color: var(--caramel-dark); 
+    width: fit-content; cursor: pointer; box-shadow: 0 4px 12px rgba(184,93,25,0.15);
+    transition: transform 0.2s;
+  }
+  .timer-box:active { transform: scale(0.95); }
+
+  /* Кнопки навигации */
+  .controls { display: flex; gap: 12px; margin-top: auto; }
+  .btn { 
+    flex: 1; padding: 18px; border: none; border-radius: 18px; 
+    font-size: 16px; font-weight: 800; cursor: pointer; 
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-prev { 
+    background: var(--card); color: var(--text-muted); 
+    box-shadow: 0 4px 12px rgba(74,40,17,0.06); 
+    border: 1px solid rgba(74,40,17,0.05);
+  }
+  .btn-next { 
+    background: linear-gradient(135deg, #d17426, #a34d0f); color: #fff; 
+    box-shadow: var(--shadow-btn);
+  }
+</style>
+</head>
+<body>
+
+<div id="home">
+  <div class="hero-section">
+    <canvas id="heroCanvas" class="hero-canvas" width="680" height="300"></canvas>
+    <div class="hero-text">
+      <h1>Пряное медовое печенье</h1>
+      <p class="sub">Карамельная корочка, мягкая серединка и сахарные трещинки</p>
+    </div>
+  </div>
+
+  <div class="portions-wrap">
+    <button class="p-btn" onclick="setPortions(0.5, this)">10 шт.</button>
+    <button class="p-btn active" onclick="setPortions(1, this)">20 шт.</button>
+    <button class="p-btn" onclick="setPortions(1.5, this)">30 шт.</button>
+  </div>
+
+  <div class="list-header">
+    <h2>Ингредиенты</h2>
+    <span>отметьте готовое</span>
+  </div>
+
+  <div class="list" id="ing-list"></div>
+  
+  <button class="start-btn" onclick="startCooking()">Приготовить по шагам</button>
+</div>
+
+<div id="cook">
+  <div class="top-bar">
+    <span class="badge" id="step-badge">Шаг 1 из 5</span>
+    <div class="mic-pill"><div class="dot"></div> Скажите «Дальше»</div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="info-tag" id="stage-tag">Подготовка</div>
+    <button class="replay-btn" onclick="replayAnim()">↻</button>
+    <canvas id="scene" width="760" height="450"></canvas>
+  </div>
+
+  <div class="text-box">
+    <div class="step-title" id="s-title"></div>
+    <div class="step-desc" id="s-desc"></div>
+    <div class="timer-box" id="timer-box" onclick="toggleTimer()">⏱ Таймер: 11:00</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-prev" onclick="changeStep(-1)">Назад</button>
+    <button class="btn btn-next" onclick="changeStep(1)" id="next-btn">Дальше</button>
+  </div>
+</div>
+
+<script>
+let mult = 1, current = 0, recognition, timerInterval = null, secondsLeft = 660;
+let animStart = 0, animFrame;
+
+const baseIngs = [
+  { name: "Сливочное масло (мягкое)", val: 115, unit: "г" },
+  { name: "Сахар (лучше тростниковый)", val: 150, unit: "г" },
+  { name: "Густой ароматный мёд", val: 80, unit: "г" },
+  { name: "Куриное яйцо", val: 1, unit: "шт." },
+  { name: "Мука пшеничная", val: 280, unit: "г" },
+  { name: "Сода пищевая", val: 1.5, unit: "ч. л." },
+  { name: "Корица и щепотка кардамона", val: 1, unit: "ч. л." },
+  { name: "Сахарная пудра для обвалки", val: 50, unit: "г" }
+];
+
+// ---------- ФУНКЦИИ РИСОВАНИЯ НА CANVAS ----------
+function drawWoodBackground(c, w, h) {
+  let grad = c.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#3b2313'); grad.addColorStop(1, '#1f1107');
+  c.fillStyle = grad; c.fillRect(0, 0, w, h);
+
+  c.strokeStyle = 'rgba(0,0,0,0.15)'; c.lineWidth = 4;
+  for(let i=0; i<w; i+=25) {
+    c.beginPath(); c.moveTo(i, 0); c.bezierCurveTo(i+50, h/3, i-20, h/1.5, i+30, h); c.stroke();
+  }
+  
+  grad = c.createRadialGradient(w/2, 0, 50, w/2, 0, w);
+  grad.addColorStop(0, 'rgba(255,200,150,0.15)'); grad.addColorStop(1, 'transparent');
+  c.fillStyle = grad; c.fillRect(0, 0, w, h);
+
+  grad = c.createRadialGradient(w/2, h/2, h*0.4, w/2, h/2, w*0.7);
+  grad.addColorStop(0, 'transparent'); grad.addColorStop(1, 'rgba(0,0,0,0.6)');
+  c.fillStyle = grad; c.fillRect(0, 0, w, h);
+}
+
+function drawShadow(c, x, y, rx, ry) {
+  c.fillStyle = 'rgba(0,0,0,0.4)';
+  c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill();
+}
+
+function drawBowl(c, x, y, w, h, fillColor) {
+  drawShadow(c, x, y + h - 5, w * 0.45, 15);
+  c.fillStyle = '#3d1c08'; c.beginPath(); c.ellipse(x, y, w * 0.5, 25, 0, 0, Math.PI * 2); c.fill();
+  if (fillColor) {
+    c.fillStyle = fillColor; c.beginPath(); c.ellipse(x, y + 5, w * 0.46, 22, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.2)'; c.beginPath(); c.ellipse(x - w*0.15, y + 2, w * 0.2, 8, -0.2, 0, Math.PI * 2); c.fill();
+  }
+  let g = c.createLinearGradient(x - w*0.5, y, x + w*0.5, y + h);
+  g.addColorStop(0, '#fdfcfb'); g.addColorStop(0.5, '#e8dacb'); g.addColorStop(1, '#b8a18d');
+  c.fillStyle = g;
+  c.beginPath();
+  c.moveTo(x - w * 0.5, y);
+  c.bezierCurveTo(x - w * 0.55, y + h * 1.1, x + w * 0.55, y + h * 1.1, x + w * 0.5, y);
+  c.bezierCurveTo(x + w * 0.35, y + 22, x - w * 0.35, y + 22, x - w * 0.5, y);
+  c.fill(); c.strokeStyle = '#6e4226'; c.lineWidth = 3; c.stroke();
+}
+
+function drawWhisk(c, x, y, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot);
+  c.fillStyle = '#5c3317'; c.beginPath(); c.roundRect(-6, -60, 12, 70, 6); c.fill();
+  c.strokeStyle = '#cfd8dc'; c.lineWidth = 3;
+  c.beginPath(); c.ellipse(0, 40, 18, 45, 0, 0, Math.PI*2); c.stroke();
+  c.beginPath(); c.ellipse(0, 40, 8, 45, 0, 0, Math.PI*2); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.5;
+  c.beginPath(); c.ellipse(-5, 40, 15, 40, 0, Math.PI, 0); c.stroke();
+  c.restore();
+}
+
+// ---------- ГЛАВНЫЙ РЕНДЕР ----------
+function drawHero() {
+  const c = document.getElementById('heroCanvas').getContext('2d');
+  c.clearRect(0, 0, 680, 300);
+  drawWoodBackground(c, 680, 300);
+  drawShadow(c, 340, 245, 260, 30);
+  c.fillStyle = '#fdfaf6'; c.beginPath(); c.ellipse(340, 235, 250, 35, 0, 0, Math.PI*2); c.fill();
+  c.strokeStyle = '#e6d5c1'; c.lineWidth = 4; c.stroke();
+
+  const drawCookie = (x, y, r) => {
+    c.save(); c.translate(x, y);
+    drawShadow(c, 0, 18, r*0.9, r*0.35);
+    const g = c.createRadialGradient(-15, -15, 5, 0, 0, r);
+    g.addColorStop(0, '#d17839'); g.addColorStop(0.6, '#a14e1b'); g.addColorStop(1, '#5e260b');
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, r, r*0.55, 0, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#fffdfb';
+    c.beginPath(); c.ellipse(-18, -6, r*0.35, r*0.15, -0.2, 0, Math.PI*2); c.fill();
+    c.beginPath(); c.ellipse(20, -4, r*0.3, r*0.12, 0.2, 0, Math.PI*2); c.fill();
+    c.beginPath(); c.ellipse(0, 8, r*0.4, r*0.15, 0, 0, Math.PI*2); c.fill();
+    c.strokeStyle = '#3b1504'; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-25, 2); c.lineTo(0, -4); c.lineTo(28, 3); c.moveTo(0, -4); c.lineTo(-5, 14); c.stroke();
+    c.fillStyle = 'rgba(255,180,120,0.4)';
+    c.beginPath(); c.ellipse(-20, -18, r*0.3, r*0.1, -0.4, 0, Math.PI*2); c.fill();
+    c.restore();
+  };
+  drawCookie(240, 195, 68);
+  drawCookie(440, 198, 66);
+  drawCookie(340, 175, 74);
+}
+
+// Внедрение HTML с чекбоксами
+function renderIngredients() {
+  document.getElementById('ing-list').innerHTML = baseIngs.map((i, idx) => {
+    const amount = Math.round(i.val * mult * 10) / 10;
+    return `
+      <div class="item" onclick="this.classList.toggle('checked')">
+        <div class="item-left">
+          <div class="checkbox">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span>${i.name}</span>
+        </div>
+        <b>${amount} ${i.unit}</b>
+      </div>
+    `;
+  }).join('');
+}
+
+function setPortions(m, btn) {
+  mult = m;
+  document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderIngredients();
+}
+
+function getSteps() {
+  const butter = Math.round(115 * mult), sugar = Math.round(150 * mult), honey = Math.round(80 * mult), flour = Math.round(280 * mult);
+  const eggText = mult === 1.5 ? "1–2 яйца" : "1 яйцо";
+  return [
+    { tag: `Масло: ${butter} г`, title: "1. Нарезаем сливочное масло", desc: `Возьмите ${butter} г мягкого сливочного масла, нарежьте кубиками на доске и переложите в глубокую миску.` },
+    { tag: `Мёд ${honey} г + ${eggText}`, title: "2. Добавляем мёд и яйцо", desc: `Всыпьте ${sugar} г сахара, влейте ${honey} г густого мёда, разбейте ${eggText} и взбейте венчиком до пышного крема.` },
+    { tag: `Мука: ${flour} г + специи`, title: "3. Просеиваем муку и замешиваем", desc: `Просейте ${flour} г муки с содой и корицей. Соберите мягкое тесто в шар и уберите в холод на 40 минут.` },
+    { tag: `Пудра: ${Math.round(50 * mult)} г`, title: "4. Обваливаем в сахарной пудре", desc: "Скатайте шарики размером с грецкий орех и плотно обкатайте каждый в сахарной пудре, чтобы шубка была густой." },
+    { tag: "175 °C • 11 минут", title: "5. Выпекаем до трещинок", desc: "Выложите шарики на противень с отступом. Выпекайте при 175 °C ровно 11 минут до появления красивых трещинок." }
+  ];
+}
+
+// ... (Функция renderCanvas без изменений, как в предыдущем ответе) ...
+function renderCanvas(now) {
+  const c = document.getElementById('scene').getContext('2d');
+  const t = Math.min((now - animStart) / 1000, 5.5);
+  const w = 760, h = 450;
+  c.clearRect(0, 0, w, h);
+  drawWoodBackground(c, w, h);
+
+  if (current === 0) {
+    drawShadow(c, 215, 365, 160, 15);
+    c.fillStyle = '#a87444'; c.beginPath(); c.roundRect(60, 315, 310, 48, 12); c.fill();
+    c.fillStyle = '#c48f5a'; c.beginPath(); c.roundRect(60, 305, 310, 44, 12); c.fill();
+    drawBowl(c, 570, 260, 230, 105, t > 1.5 ? '#f5d76e' : null);
+
+    const wMain = t < 0.7 ? 150 : (t < 1.8 ? 115 : 80);
+    drawShadow(c, 175, 315, wMain*0.4, 8);
+    let butterGrad = c.createLinearGradient(100, 255, 100, 317);
+    butterGrad.addColorStop(0, '#fff4b8'); butterGrad.addColorStop(0.5, '#f4d35e'); butterGrad.addColorStop(1, '#d4a82e');
+    c.fillStyle = butterGrad; c.strokeStyle = '#cfa936'; c.lineWidth = 3;
+    c.beginPath(); c.roundRect(100, 255, wMain, 62, 8); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.roundRect(110, 260, wMain*0.4, 10, 4); c.fill();
+
+    if (t >= 0.7 && t < 2.2) {
+      const p = Math.min((t - 0.7) / 1.2, 1);
+      const cx = 225 + p * 330, cy = 255 - Math.sin(p * Math.PI) * 140 + p * 15;
+      c.save(); c.translate(cx, cy); c.rotate(p * 2);
+      c.fillStyle = '#fae17d'; c.fillRect(-16, -28, 32, 56); c.strokeRect(-16, -28, 32, 56);
+      c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(-10, -20, 10, 40);
+      c.restore();
+    }
+    if (t >= 1.8 && t < 3.4) {
+      const p = Math.min((t - 1.8) / 1.2, 1);
+      const cx = 190 + p * 370, cy = 255 - Math.sin(p * Math.PI) * 150 + p * 15;
+      c.save(); c.translate(cx, cy); c.rotate(p * 2.5);
+      c.fillStyle = '#fae17d'; c.fillRect(-16, -28, 32, 56); c.strokeRect(-16, -28, 32, 56);
+      c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(-10, -20, 10, 40);
+      c.restore();
+    }
+    if (t < 2.3) {
+      const chop = (t < 0.7) ? Math.sin(t / 0.7 * Math.PI) * 55 : (t > 1.1 && t < 1.8 ? Math.sin((t - 1.1) / 0.7 * Math.PI) * 55 : 0);
+      const kx = t < 1.0 ? 215 : 180;
+      c.save(); c.translate(kx, 175 + chop);
+      drawShadow(c, 10, 105, 15, 5);
+      let bladeGrad = c.createLinearGradient(0, 0, 18, 0);
+      bladeGrad.addColorStop(0, '#ffffff'); bladeGrad.addColorStop(1, '#90a4ae');
+      c.fillStyle = bladeGrad; c.strokeStyle = '#455a64'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(18, 0); c.lineTo(18, 85); c.quadraticCurveTo(18, 105, 0, 105); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#4a2811'; c.beginPath(); c.roundRect(-2, -48, 22, 50, 6); c.fill();
+      c.restore();
+    }
+  } else if (current === 1) {
+    const creamColor = t < 3.2 ? '#e69d24' : '#f7dca8';
+    drawBowl(c, 380, 250, 290, 125, creamColor);
+
+    if (t < 1.6) {
+      const hh = Math.min(t / 0.5, 1) * 190;
+      c.strokeStyle = '#e08e12'; c.lineWidth = 14; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(350, 50); c.lineTo(350, 50 + hh); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(346, 55); c.lineTo(346, 55 + hh*0.8); c.stroke();
+      c.save(); c.translate(310, 45); c.rotate(0.6);
+      drawShadow(c, 0, 40, 40, 10);
+      c.fillStyle = 'rgba(255,255,255,0.4)'; c.strokeStyle = '#78909c'; c.lineWidth = 3;
+      c.beginPath(); c.roundRect(-45, -35, 80, 65, 14); c.fill(); c.stroke();
+      c.fillStyle = '#e08e12'; c.fillRect(-40, -10, 70, 35);
+      c.restore();
+    }
+    if (t >= 1.3 && t < 3.3) {
+      const p = (t - 1.3) / 2.0;
+      const split = p > 0.25 ? Math.min((p - 0.25) / 0.4, 1) : 0;
+      if (split > 0.1 && p < 0.75) {
+        const dropY = 115 + ((p - 0.25) / 0.5) * 145;
+        c.fillStyle = 'rgba(255,255,255,0.85)'; c.beginPath(); c.ellipse(380, dropY, 26, 18, 0, 0, Math.PI*2); c.fill();
+        c.fillStyle = '#ffb300'; c.beginPath(); c.arc(380, dropY - 2, 13, 0, Math.PI*2); c.fill();
+      }
+      c.save(); c.translate(380 - split * 42, 105 - split * 15); c.rotate(-split * 0.65);
+      c.fillStyle = '#f7e6d4'; c.strokeStyle = '#bfa58a'; c.lineWidth = 3;
+      c.beginPath(); c.arc(0, 0, 28, Math.PI*0.5, Math.PI*1.5); c.lineTo(6, -14); c.lineTo(-4, 0); c.lineTo(6, 14); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+      c.save(); c.translate(380 + split * 42, 105 - split * 15); c.rotate(split * 0.65);
+      c.fillStyle = '#f7e6d4'; c.strokeStyle = '#bfa58a'; c.lineWidth = 3;
+      c.beginPath(); c.arc(0, 0, 28, -Math.PI*0.5, Math.PI*0.5); c.lineTo(-6, 14); c.lineTo(4, 0); c.lineTo(-6, -14); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    }
+    if (t >= 3.0) {
+      const wx = 380 + Math.sin(t * 14) * 35;
+      drawWhisk(c, wx, 150, Math.sin(t * 14) * 0.15);
+    }
+  } else if (current === 2) {
+    drawBowl(c, 380, 255, 290, 120, '#f7dca8');
+    if (t < 2.2) {
+      const sx = 380 + Math.sin(t * 18) * 18;
+      c.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let i = 0; i < 14; i++) {
+        c.beginPath(); c.arc(sx - 55 + i * 8, 160 + ((t * 120 + i * 23) % 90), 4, 0, Math.PI*2); c.fill();
+      }
+      drawShadow(c, sx, 155, 75, 10);
+      c.fillStyle = '#b0bec5'; c.strokeStyle = '#455a64'; c.lineWidth = 3;
+      c.beginPath(); c.roundRect(sx - 75, 115, 150, 32, 6); c.fill(); c.stroke();
+      c.fillStyle = '#78909c'; c.fillRect(sx + 75, 125, 65, 10);
+    }
+    if (t >= 1.8) {
+      const s = Math.min((t - 1.8) / 1.5, 1);
+      c.save(); c.translate(380, 245); c.scale(s, s);
+      drawShadow(c, 0, 25, 85, 20);
+      const g = c.createRadialGradient(-20, -20, 10, 0, 0, 85);
+      g.addColorStop(0, '#d18a53'); g.addColorStop(1, '#6b2e0c');
+      c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, 85, 48, 0, 0, Math.PI*2); c.fill();
+      c.fillStyle = '#3d1503';
+      [[-30,-10],[15,-18],[32,5],[-10,12],[5,20]].forEach(p => { c.beginPath(); c.arc(p[0], p[1], 3, 0, Math.PI*2); c.fill(); });
+      c.fillStyle = 'rgba(255,200,150,0.3)'; c.beginPath(); c.ellipse(-25, -15, 30, 12, -0.3, 0, Math.PI*2); c.fill();
+      c.restore();
+    }
+  } else if (current === 3) {
+    drawShadow(c, 200, 340, 150, 20);
+    c.fillStyle = '#ffffff'; c.strokeStyle = '#dcd0c0'; c.lineWidth = 4;
+    c.beginPath(); c.ellipse(380, 325, 185, 32, 0, 0, Math.PI*2); c.fill(); c.stroke();
+    c.fillStyle = '#f5f5f5'; c.beginPath(); c.ellipse(380, 315, 145, 22, 0, 0, Math.PI*2); c.fill();
+
+    const p = Math.min(t / 3.2, 1);
+    const bx = 240 + Math.sin(p * Math.PI * 1.5) * 140;
+    const by = 285 - Math.abs(Math.sin(p * Math.PI * 3)) * 45;
+    c.save(); c.translate(bx, by); c.rotate(p * 6);
+    drawShadow(c, 0, 30, 40, 15);
+    let ballColor = '#8c481c';
+    if (p > 0.55) ballColor = '#ffffff';
+    else if (p > 0.25) ballColor = '#e6d7c8';
+    let ballGrad = c.createRadialGradient(-15, -15, 5, 0, 0, 44);
+    ballGrad.addColorStop(0, ballColor === '#8c481c' ? '#c4743b' : '#ffffff'); ballGrad.addColorStop(1, ballColor);
+    c.fillStyle = ballGrad; c.strokeStyle = '#cbb8a3'; c.lineWidth = 4;
+    c.beginPath(); c.arc(0, 0, 44, 0, Math.PI*2); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.4)'; c.beginPath(); c.ellipse(-15, -15, 15, 8, -0.4, 0, Math.PI*2); c.fill();
+    c.restore();
+  } else if (current === 4) {
+    c.fillStyle = '#1a1310'; c.beginPath(); c.roundRect(120, 45, 520, 320, 24); c.fill();
+    const glow = Math.min(t / 2, 1);
+    let glowGrad = c.createRadialGradient(380, 200, 50, 380, 200, 300);
+    glowGrad.addColorStop(0, `rgba(255, 100, 20, ${0.3 + glow * 0.4})`); glowGrad.addColorStop(1, 'transparent');
+    c.fillStyle = glowGrad; c.beginPath(); c.roundRect(145, 70, 470, 270, 16); c.fill();
+    c.strokeStyle = glow > 0.5 ? '#ff5722' : '#5d4037'; c.lineWidth = 10; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(180, 95); c.lineTo(580, 95); c.stroke();
+    if (glow > 0.5) { c.fillStyle = 'rgba(255,87,34,0.2)'; c.beginPath(); c.roundRect(180, 95, 400, 40, 20); c.fill(); }
+    c.fillStyle = '#78909c'; c.fillRect(165, 300, 430, 14);
+    const bp = Math.min(t / 3.8, 1);
+    [290, 470].forEach(cx => {
+      c.save(); c.translate(cx, 298);
+      drawShadow(c, 0, 10, 50 + bp*20, 12);
+      const rx = 44 + bp * 32, ry = 38 - bp * 12;
+      let cookieGrad = c.createLinearGradient(0, -ry, 0, 0);
+      if (bp > 0.5) { cookieGrad.addColorStop(0, '#d18a53'); cookieGrad.addColorStop(1, '#8c481c'); } 
+      else { cookieGrad.addColorStop(0, '#f0e3d5'); cookieGrad.addColorStop(1, '#d6b494'); }
+      c.fillStyle = cookieGrad;
+      c.beginPath(); c.ellipse(0, -ry*0.5, rx, ry, 0, Math.PI, 0); c.fill();
+      c.fillStyle = '#fffaf4';
+      c.beginPath(); c.ellipse(-rx*0.35, -ry*0.75, rx*0.28, ry*0.2, -0.2, 0, Math.PI*2); c.fill();
+      c.beginPath(); c.ellipse(rx*0.35, -ry*0.72, rx*0.26, ry*0.18, 0.2, 0, Math.PI*2); c.fill();
+      if (bp > 0.45) {
+        c.globalAlpha = (bp - 0.45) / 0.55;
+        c.strokeStyle = '#3b1504'; c.lineWidth = 4; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-22, -ry*0.6); c.lineTo(0, -ry*0.85); c.lineTo(24, -ry*0.55); c.moveTo(0, -ry*0.85); c.lineTo(-4, -ry*0.2); c.stroke();
+        c.globalAlpha = 1;
+      }
+      c.restore();
+    });
+  }
+  let vGrad = c.createRadialGradient(w/2, h/2, h*0.4, w/2, h/2, w*0.7);
+  vGrad.addColorStop(0, 'transparent'); vGrad.addColorStop(1, 'rgba(0,0,0,0.4)');
+  c.fillStyle = vGrad; c.fillRect(0, 0, w, h);
+  if (t < 5.5) animFrame = requestAnimationFrame(renderCanvas);
+}
+
+// ---------- ЛОГИКА ----------
+function startCooking() {
+  document.getElementById('home').classList.add('hidden');
+  setTimeout(() => {
+    document.getElementById('home').style.display = 'none';
+    document.getElementById('cook').classList.add('active');
+    renderStep();
+    initVoice();
+  }, 400);
+}
+
+function renderStep() {
+  const list = getSteps(), s = list[current];
+  document.getElementById('step-badge').innerText = `Шаг ${current + 1} из ${list.length}`;
+  document.getElementById('stage-tag').innerText = s.tag;
+  document.getElementById('s-title').innerText = s.title;
+  document.getElementById('s-desc').innerText = s.desc;
+  document.getElementById('next-btn').innerText = current === list.length - 1 ? 'Готово!' : 'Дальше';
+  document.getElementById('timer-box').style.display = current === list.length - 1 ? 'block' : 'none';
+  replayAnim();
+  speak(`${s.title}. ${s.desc}`);
+}
+
+function replayAnim() {
+  cancelAnimationFrame(animFrame);
+  animStart = performance.now();
+  animFrame = requestAnimationFrame(renderCanvas);
+}
+
+function changeStep(dir) {
+  const list = getSteps();
+  if (current + dir >= 0 && current + dir < list.length) {
+    current += dir; renderStep();
+  } else if (current + dir === list.length) {
+    speak("Приятного аппетита!");
+    setTimeout(() => location.reload(), 1500);
+  }
+}
+
+function toggleTimer() {
+  const box = document.getElementById('timer-box');
+  if (timerInterval) {
+    clearInterval(timerInterval); timerInterval = null;
+    box.innerText = "⏱ Пауза (нажмите продолжить)"; return;
+  }
+  speak("Таймер на 11 минут запущен.");
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    const m = Math.floor(secondsLeft / 60), s = String(secondsLeft % 60).padStart(2, '0');
+    box.innerText = `⏱ Осталось: ${m}:${s}`;
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval); box.innerText = "🔔 Печенье готово!";
+      speak("Время вышло! Пора доставать печенье из духовки.");
+    }
+  }, 1000);
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ru-RU'; u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+function initVoice() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return;
+  recognition = new SpeechRec();
+  recognition.lang = 'ru-RU'; recognition.continuous = true;
+  recognition.onresult = (e) => {
+    const cmd = e.results[e.results.length - 1][0].transcript.toLowerCase();
+    if (cmd.includes('дальше') || cmd.includes('вперёд')) changeStep(1);
+    if (cmd.includes('назад')) changeStep(-1);
+    if (cmd.includes('повтори')) renderStep();
+    if (cmd.includes('таймер')) toggleTimer();
+  };
+  recognition.onend = () => { try { recognition.start(); } catch(e){} };
+  try { recognition.start(); } catch(e){}
+}
+
+drawHero();
+renderIngredients();
+</script>
+</body>
+</html>
