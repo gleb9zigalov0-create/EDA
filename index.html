@@ -16,204 +16,192 @@
     --shadow-soft: 0 8px 24px rgba(74, 40, 17, 0.06);
     --shadow-hover: 0 12px 32px rgba(74, 40, 17, 0.12);
   }
-  
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  
-  body { 
-    background: var(--bg-gradient); 
-    color: var(--brown); 
-    min-height: 100dvh;
-    padding: 24px 20px calc(40px + env(safe-area-inset-bottom));
-  }
-
+  body { background: var(--bg-gradient); color: var(--brown); min-height: 100dvh; padding: 24px 20px calc(40px + env(safe-area-inset-bottom)); }
   .container { max-width: 600px; margin: 0 auto; }
-
   header { text-align: center; margin-bottom: 24px; animation: fadeInDown 0.6s ease; }
-  
-  .logo-svg {
-    width: 64px; height: 64px; margin: 0 auto 12px; display: block;
-    filter: drop-shadow(0 6px 12px rgba(184, 93, 25, 0.2));
-  }
-
+  .logo-svg { width: 64px; height: 64px; margin: 0 auto 12px; display: block; filter: drop-shadow(0 6px 12px rgba(184, 93, 25, 0.2)); }
   h1 { font-size: 26px; font-weight: 800; color: var(--caramel-dark); letter-spacing: -0.5px; margin-bottom: 6px; }
   header p { color: var(--text-muted); font-size: 15px; }
-
-  /* Поиск */
   .search-wrapper { position: relative; margin-bottom: 16px; animation: fadeInUp 0.5s ease 0.1s backwards; }
-  .search-icon {
-    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-    width: 20px; height: 20px; fill: none; stroke: var(--text-muted);
-    stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
-  }
-  .search-input {
-    width: 100%; padding: 16px 16px 16px 48px; border-radius: 20px;
-    border: 1px solid rgba(255,255,255,0.9); background: var(--card);
-    font-size: 16px; color: var(--brown); box-shadow: var(--shadow-soft);
-    outline: none; transition: box-shadow 0.2s, border-color 0.2s;
-  }
+  .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; fill: none; stroke: var(--text-muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .search-input { width: 100%; padding: 16px 16px 16px 48px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.9); background: var(--card); font-size: 16px; color: var(--brown); box-shadow: var(--shadow-soft); outline: none; transition: box-shadow 0.2s, border-color 0.2s; }
   .search-input::placeholder { color: #b8a595; }
   .search-input:focus { box-shadow: 0 0 0 3px rgba(184, 93, 25, 0.15), var(--shadow-soft); border-color: rgba(184, 93, 25, 0.3); }
-
-  /* Фильтры */
-  .categories {
-    display: flex; gap: 8px; margin-bottom: 24px; overflow-x: auto;
-    padding-bottom: 4px; scrollbar-width: none; animation: fadeInUp 0.5s ease 0.15s backwards;
-  }
+  .categories { display: flex; gap: 8px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; animation: fadeInUp 0.5s ease 0.15s backwards; }
   .categories::-webkit-scrollbar { display: none; }
-  .cat-btn {
-    padding: 10px 18px; border-radius: 14px; border: 1px solid var(--border);
-    background: rgba(255,255,255,0.6); color: var(--text-muted);
-    font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.2s ease;
-  }
+  .cat-btn { padding: 10px 16px; border-radius: 14px; border: 1px solid var(--border); background: rgba(255,255,255,0.65); color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; }
   .cat-btn.active { background: var(--caramel); color: #fff; border-color: var(--caramel); box-shadow: 0 4px 10px rgba(184, 93, 25, 0.2); }
-
-  /* Сетка */
   .grid { display: flex; flex-direction: column; gap: 16px; }
-
-  /* Карточка */
-  .recipe-card {
-    background: var(--card); border-radius: 24px; padding: 16px;
-    display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit;
-    box-shadow: var(--shadow-soft); border: 1px solid rgba(255,255,255,0.9);
-    transition: transform 0.2s ease, box-shadow 0.2s ease; animation: fadeInUp 0.5s ease backwards;
-  }
+  .recipe-card { background: var(--card); border-radius: 24px; padding: 16px; display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; box-shadow: var(--shadow-soft); border: 1px solid rgba(255,255,255,0.9); transition: transform 0.2s ease, box-shadow 0.2s ease; animation: fadeInUp 0.5s ease backwards; user-select: none; -webkit-user-select: none; }
   .recipe-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
-  .recipe-card:active { transform: translateY(0) scale(0.98); }
-
-  /* Картинка блюда (SVG) */
-  .card-art {
-    width: 90px; height: 90px; border-radius: 20px;
-    background: linear-gradient(135deg, #fdf8f2, #f4e6d6);
-    display: flex; justify-content: center; align-items: center;
-    flex-shrink: 0; border: 1px solid #ebdccb; overflow: hidden;
-    position: relative;
-  }
-  .card-art::after {
-    content: ''; position: absolute; inset: 0;
-    box-shadow: inset 0 0 10px rgba(74,40,17,0.06);
-    border-radius: inherit; pointer-events: none;
-  }
+  .recipe-card.holding { transform: scale(0.985); box-shadow: 0 4px 14px rgba(184, 93, 25, 0.16); border-color: rgba(184, 93, 25, 0.35); }
+  .card-art { width: 90px; height: 90px; border-radius: 20px; background: linear-gradient(135deg, #fdf8f2, #f4e6d6); display: flex; justify-content: center; align-items: center; flex-shrink: 0; border: 1px solid #ebdccb; overflow: hidden; position: relative; }
+  .card-art::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 10px rgba(74,40,17,0.06); border-radius: inherit; pointer-events: none; }
   .card-art svg { width: 100%; height: 100%; display: block; }
-
-  .card-content { flex: 1; min-width: 0; }
-  .card-tags { display: flex; gap: 6px; margin-bottom: 6px; }
-  .card-tag {
-    font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
-    color: var(--caramel); background: rgba(184, 93, 25, 0.1);
-    padding: 3px 8px; border-radius: 6px;
-  }
-  .card-title {
-    font-size: 17px; font-weight: 800; color: var(--caramel-dark);
-    margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .card-desc {
-    font-size: 13px; color: var(--text-muted); line-height: 1.3;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
-
-  .card-arrow {
-    width: 36px; height: 36px; border-radius: 50%; background: #fdf5eb;
-    display: flex; justify-content: center; align-items: center;
-    flex-shrink: 0; transition: background 0.2s, transform 0.2s;
-  }
+  .card-content { flex: 1; min-width: 0; overflow: hidden; }
+  .card-tags { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .card-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--caramel); background: rgba(184, 93, 25, 0.1); padding: 3px 8px; border-radius: 6px; }
+  .marquee-wrap { width: 100%; overflow: hidden; position: relative; }
+  .card-title { font-size: 17px; font-weight: 800; color: var(--caramel-dark); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .recipe-card.holding .card-title, .recipe-card.holding .card-desc { display: inline-block; white-space: nowrap; overflow: visible; text-overflow: clip; -webkit-line-clamp: unset; will-change: transform; }
+  .card-arrow { width: 36px; height: 36px; border-radius: 50%; background: #fdf5eb; display: flex; justify-content: center; align-items: center; flex-shrink: 0; transition: background 0.2s, transform 0.2s; }
   .card-arrow svg { width: 18px; height: 18px; stroke: var(--caramel); stroke-width: 2.5; fill: none; }
   .recipe-card:hover .card-arrow { background: var(--caramel); transform: translateX(3px); }
   .recipe-card:hover .card-arrow svg { stroke: #fff; }
-
-  /* Пустое состояние */
   .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); display: none; }
   .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5; }
-
+  .hint-bar { text-align: center; font-size: 12px; color: #a88f7c; margin-top: 20px; }
   @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
 <body>
-
 <div class="container">
   <header>
-    <!-- Логотип: тарелка -->
-    <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <svg class="logo-svg" viewBox="0 0 100 100">
       <defs>
-        <linearGradient id="plateG" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stop-color="#ffffff"/>
-          <stop offset="1" stop-color="#e8dacb"/>
-        </linearGradient>
-        <radialGradient id="cookieG" cx="40%" cy="30%" r="70%">
-          <stop offset="0" stop-color="#f0b57a"/>
-          <stop offset="0.6" stop-color="#c4743b"/>
-          <stop offset="1" stop-color="#7a320c"/>
-        </radialGradient>
+        <linearGradient id="plateG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8dacb"/></linearGradient>
+        <radialGradient id="cookieG" cx="40%" cy="30%" r="70%"><stop offset="0" stop-color="#f0b57a"/><stop offset="0.6" stop-color="#c4743b"/><stop offset="1" stop-color="#7a320c"/></radialGradient>
       </defs>
       <ellipse cx="50" cy="85" rx="42" ry="12" fill="rgba(74,40,17,0.1)"/>
       <circle cx="50" cy="52" r="42" fill="url(#plateG)" stroke="#d9c5ad" stroke-width="2"/>
       <circle cx="50" cy="52" r="32" fill="#fcfaf7" stroke="#e6d5c1" stroke-width="1"/>
       <ellipse cx="50" cy="52" rx="28" ry="24" fill="url(#cookieG)"/>
-      <path d="M 35 45 Q 42 38 50 46" stroke="#fffaf4" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.9"/>
-      <path d="M 52 40 Q 60 35 68 44" stroke="#fffaf4" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.9"/>
-      <path d="M 42 60 Q 50 55 60 62" stroke="#fffaf4" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.9"/>
+      <path d="M 35 45 Q 42 38 50 46 M 52 40 Q 60 35 68 44 M 42 60 Q 50 55 60 62" stroke="#fffaf4" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.9"/>
       <path d="M 45 48 L 55 54" stroke="#4a1e07" stroke-width="2" stroke-linecap="round" fill="none"/>
     </svg>
     <h1>Кулинарная книга</h1>
     <p>Что приготовим сегодня?</p>
   </header>
 
-  <!-- Поиск -->
   <div class="search-wrapper">
-    <svg class="search-icon" viewBox="0 0 24 24">
-      <circle cx="11" cy="11" r="8"></circle>
-      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-    </svg>
+    <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <input type="text" id="searchInput" class="search-input" placeholder="Найти рецепт..." oninput="filterRecipes()">
   </div>
 
-  <!-- Фильтры -->
   <div class="categories" id="categories">
     <button class="cat-btn active" data-cat="all" onclick="setCategory('all', this)">Все рецепты</button>
-    <button class="cat-btn" data-cat="dessert" onclick="setCategory('dessert', this)">Десерты</button>
     <button class="cat-btn" data-cat="bakery" onclick="setCategory('bakery', this)">Выпечка</button>
-    <button class="cat-btn" data-cat="hot" onclick="setCategory('hot', this)">Горячее</button>
+    <button class="cat-btn" data-cat="drinks" onclick="setCategory('drinks', this)">Напитки</button>
+    <button class="cat-btn" data-cat="dessert" onclick="setCategory('dessert', this)">Десерты</button>
+    <button class="cat-btn" data-cat="decor" onclick="setCategory('decor', this)">Украшение</button>
+    <button class="cat-btn" data-cat="quick" onclick="setCategory('quick', this)">Быстро (до 15 мин)</button>
   </div>
 
-  <!-- Сетка рецептов -->
   <div class="grid" id="recipeGrid">
-    
-    <!-- КАРТОЧКА 1: Пряное медовое печенье (ссылка на твой файл) -->
+    <!-- КАРТОЧКА 1: Пряничный человечек -->
+    <a href="пряничный человечек.html" class="recipe-card" data-category="bakery dessert" data-title="пряничный человечек имбирный пряник">
+      <div class="card-art">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <radialGradient id="gbClean" cx="38%" cy="28%" r="68%">
+              <stop offset="0" stop-color="#e3a063"/>
+              <stop offset="0.6" stop-color="#a85520"/>
+              <stop offset="1" stop-color="#662b09"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="50" cy="89" rx="26" ry="5" fill="rgba(74,40,17,0.22)"/>
+          <path d="M 41 36 C 30 32 30 11 50 11 C 70 11 70 32 59 36 L 77 36 C 85 36 85 49 77 49 L 63 49 L 69 79 C 71 87 57 89 55 81 L 50 63 L 45 81 C 43 89 29 87 31 79 L 37 49 L 23 49 C 15 49 15 36 23 36 Z" fill="url(#gbClean)" stroke="#542106" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="44" cy="18" rx="7" ry="3.5" fill="rgba(255,225,190,0.32)" transform="rotate(-20, 44, 18)"/>
+          <path d="M 24 38 Q 28 42.5 24 47 M 76 38 Q 72 42.5 76 47 M 33 76 Q 38 72 43 77 M 57 77 Q 62 72 67 76" stroke="#fffaf4" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <circle cx="44" cy="23" r="2.6" fill="#fffaf4"/>
+          <circle cx="56" cy="23" r="2.6" fill="#fffaf4"/>
+          <circle cx="44" cy="23" r="1.2" fill="#3b1806"/>
+          <circle cx="56" cy="23" r="1.2" fill="#3b1806"/>
+          <path d="M 44 29 Q 50 34 56 29" stroke="#fffaf4" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <path d="M 50 37 L 42 33 L 42 41 Z M 50 37 L 58 33 L 58 41 Z" fill="#d63031"/>
+          <circle cx="50" cy="37" r="2" fill="#b71c1c"/>
+          <circle cx="50" cy="48" r="3.6" fill="#fffaf4"/>
+          <circle cx="50" cy="48" r="2.3" fill="#d63031"/>
+          <circle cx="50" cy="57" r="3.6" fill="#fffaf4"/>
+          <circle cx="50" cy="57" r="2.3" fill="#d63031"/>
+        </svg>
+      </div>
+      <div class="card-content">
+        <div class="card-tags">
+          <span class="card-tag">Выпечка</span>
+          <span class="card-tag">Десерт</span>
+        </div>
+        <div class="marquee-wrap"><div class="card-title">Пряничный человечек</div></div>
+        <div class="marquee-wrap"><div class="card-desc">Классический имбирный пряник с белой и красной глазурью. Мягкий, пряный и ароматный.</div></div>
+      </div>
+      <div class="card-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </a>
+
+    <!-- КАРТОЧКА 2: Королевская глазурь -->
+    <a href="глазурь.html" class="recipe-card" data-category="decor dessert quick" data-title="королевская глазурь айсинг белая красная">
+      <div class="card-art">
+        <svg viewBox="0 0 100 100">
+          <ellipse cx="50" cy="84" rx="28" ry="6" fill="rgba(74,40,17,0.18)"/>
+          <g transform="translate(30, 38) rotate(-24)">
+            <path d="M 0 28 L -13 -16 L 13 -16 Z" fill="#ffffff" stroke="#d7ccc8" stroke-width="1.5"/>
+            <rect x="-11" y="-18" width="22" height="5" rx="2" fill="#e0d6cc"/>
+            <path d="M 0 34 L -4 26 L 4 26 Z" fill="#90a4ae"/>
+          </g>
+          <g transform="translate(70, 38) rotate(24)">
+            <path d="M 0 28 L -13 -16 L 13 -16 Z" fill="#d63031" stroke="#922b21" stroke-width="1.5"/>
+            <rect x="-11" y="-18" width="22" height="5" rx="2" fill="#922b21"/>
+            <path d="M 0 34 L -4 26 L 4 26 Z" fill="#90a4ae"/>
+          </g>
+          <ellipse cx="50" cy="62" rx="26" ry="7" fill="#ffffff" stroke="#d7ccc8" stroke-width="1.5"/>
+          <path d="M 24 62 C 24 82, 76 82, 76 62 Z" fill="#f5ebe0" stroke="#bfa68e" stroke-width="1.5"/>
+          <path d="M 38 61 Q 50 56 62 61" stroke="#e0d4c8" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card-content">
+        <div class="card-tags">
+          <span class="card-tag">Украшение</span>
+          <span class="card-tag">Быстро</span>
+        </div>
+        <div class="marquee-wrap"><div class="card-title">Королевская глазурь</div></div>
+        <div class="marquee-wrap"><div class="card-desc">Белоснежный и красный айсинг для росписи пряников. Быстро застывает, блестит и не крошится.</div></div>
+      </div>
+      <div class="card-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </a>
+    <!-- КАРТОЧКА 3: Густой горячий шоколад -->
+    <a href="горячий шоколад.html" class="recipe-card" data-category="drinks dessert quick" data-title="густой горячий шоколад какао маршмеллоу">
+      <div class="card-art">
+        <svg viewBox="0 0 100 100">
+          <ellipse cx="48" cy="86" rx="26" ry="5" fill="rgba(74,40,17,0.22)"/>
+          <path d="M 38 28 Q 34 21 38 14 M 48 25 Q 52 18 48 11 M 58 28 Q 54 21 58 14" stroke="#b89f8d" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+          <path d="M 68 46 C 82 46, 82 68, 68 68" stroke="#e8dacb" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M 26 38 L 70 38 C 72 68, 64 82, 48 82 C 32 82, 24 68, 26 38 Z" fill="#ffffff" stroke="#cbb6a2" stroke-width="1.8"/>
+          <ellipse cx="48" cy="39" rx="21" ry="6" fill="#4e2410"/>
+          <rect x="33" y="32" width="11" height="8" rx="3" fill="#fffaf5" stroke="#e6d8cc" stroke-width="1"/>
+          <rect x="46" y="31" width="11" height="8" rx="3" fill="#fffaf5" stroke="#e6d8cc" stroke-width="1"/>
+          <rect x="40" y="35" width="11" height="8" rx="3" fill="#fffaf5" stroke="#e6d8cc" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="card-content">
+        <div class="card-tags">
+          <span class="card-tag">Напитки</span>
+          <span class="card-tag">Быстро</span>
+        </div>
+        <div class="marquee-wrap"><div class="card-title">Густой горячий шоколад</div></div>
+        <div class="marquee-wrap"><div class="card-desc">Бархатный тёмный шоколад со сливками, корицей и воздушным маршмеллоу.</div></div>
+      </div>
+      <div class="card-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </a>
+
+    <!-- КАРТОЧКА 4: Пряное медовое печенье -->
     <a href="пряное медовое печенье.html" class="recipe-card" data-category="bakery dessert" data-title="пряное медовое печенье">
       <div class="card-art">
-        <!-- Реалистичное печенье в сахарной пудре (как на 2-м фото) -->
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 100 100">
           <defs>
             <radialGradient id="honeyCookie" cx="40%" cy="30%" r="65%">
               <stop offset="0" stop-color="#f5d6b0"/>
               <stop offset="0.5" stop-color="#d99b62"/>
               <stop offset="1" stop-color="#9e5421"/>
             </radialGradient>
-            <filter id="cookieShadow">
-              <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#4a2811" flood-opacity="0.3"/>
-            </filter>
           </defs>
-          <g filter="url(#cookieShadow)">
-            <!-- Основа печенья -->
-            <ellipse cx="50" cy="55" rx="42" ry="35" fill="url(#honeyCookie)"/>
-            
-            <!-- Слой сахарной пудры (белый, полупрозрачный) -->
-            <ellipse cx="50" cy="52" rx="36" ry="28" fill="#ffffff" opacity="0.7"/>
-            <!-- Пудра неровная, с просветами теста -->
-            <path d="M 20 50 Q 30 40 45 50 T 80 55" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9"/>
-            <path d="M 25 65 Q 40 55 60 70 T 85 60" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
-            
-            <!-- Виднеющееся тесто сквозь пудру -->
-            <ellipse cx="35" cy="65" rx="10" ry="6" fill="#b86e3a" opacity="0.6"/>
-            <ellipse cx="65" cy="45" rx="8" ry="5" fill="#b86e3a" opacity="0.5"/>
-
-            <!-- Тёмные трещинки (разломы) -->
-            <path d="M 30 55 L 45 50 L 55 60" stroke="#4a1e07" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.4"/>
-            <path d="M 60 40 Q 70 45 75 55" stroke="#4a1e07" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
-
-            <!-- Блик на пудре -->
-            <ellipse cx="40" cy="40" rx="12" ry="6" fill="rgba(255,255,255,0.6)" transform="rotate(-20, 40, 40)"/>
-          </g>
+          <ellipse cx="50" cy="82" rx="32" ry="6" fill="rgba(74,40,17,0.2)"/>
+          <ellipse cx="50" cy="52" rx="38" ry="28" fill="url(#honeyCookie)" stroke="#7a3b12" stroke-width="1.5"/>
+          <ellipse cx="36" cy="44" rx="13" ry="7" fill="#fffdf9" transform="rotate(-15, 36, 44)"/>
+          <ellipse cx="64" cy="45" rx="12" ry="6" fill="#fffdf9" transform="rotate(15, 64, 45)"/>
+          <ellipse cx="50" cy="60" rx="15" ry="7" fill="#fffdf9"/>
+          <path d="M 32 52 L 50 47 L 68 53 M 50 47 L 47 64" stroke="#4a1e07" stroke-width="2.4" stroke-linecap="round" fill="none"/>
         </svg>
       </div>
       <div class="card-content">
@@ -221,96 +209,10 @@
           <span class="card-tag">Выпечка</span>
           <span class="card-tag">Десерт</span>
         </div>
-        <div class="card-title">Пряное медовое печенье</div>
-        <div class="card-desc">С корицей и кардамоном. В сахарной пудре, с трещинками.</div>
+        <div class="marquee-wrap"><div class="card-title">Пряное медовое печенье</div></div>
+        <div class="marquee-wrap"><div class="card-desc">С корицей, имбирём и кардамоном. Хрустящая корочка в сахарной пудре с трещинками.</div></div>
       </div>
-      <div class="card-arrow">
-        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-      </div>
-    </a>
-
-    <!-- КАРТОЧКА 2: Пряничный человечек (как на 1-м фото) -->
-    <!-- ВАЖНО: Замени href на реальное имя второго файла -->
-    <a href="пряничный человечек.html" class="recipe-card" data-category="bakery dessert" data-title="пряничный человечек">
-      <div class="card-art">
-        <!-- Реалистичный пряничный человечек с глазурью -->
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="gbBody" cx="35%" cy="25%" r="70%">
-              <stop offset="0" stop-color="#dca06e"/>
-              <stop offset="0.4" stop-color="#b5652a"/>
-              <stop offset="1" stop-color="#6e330f"/>
-            </radialGradient>
-            <filter id="gbShadow">
-              <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#4a2811" flood-opacity="0.4"/>
-            </filter>
-          </defs>
-          <!-- Стопка из трех пряников (эффект глубины) -->
-          <g filter="url(#gbShadow)" transform="translate(50, 55) scale(0.85) translate(-50, -50)">
-            <!-- Самый нижний (задний) слой -->
-            <g transform="translate(2, -4)" opacity="0.7">
-              <circle cx="32" cy="28" r="12" fill="url(#gbBody)"/>
-              <circle cx="68" cy="28" r="12" fill="url(#gbBody)"/>
-              <circle cx="50" cy="18" r="18" fill="url(#gbBody)"/>
-              <path d="M 36 35 L 64 35 L 74 72 L 58 72 L 50 52 L 42 72 L 26 72 Z" fill="url(#gbBody)"/>
-              <!-- Глазурь на руках -->
-              <path d="M 24 33 Q 30 30 35 34" stroke="#fffaf4" stroke-width="3" fill="none" stroke-linecap="round"/>
-              <path d="M 65 34 Q 70 30 76 33" stroke="#fffaf4" stroke-width="3" fill="none" stroke-linecap="round"/>
-            </g>
-            
-            <!-- Средний слой -->
-            <g transform="translate(1, -2)" opacity="0.85">
-              <circle cx="32" cy="28" r="12" fill="url(#gbBody)"/>
-              <circle cx="68" cy="28" r="12" fill="url(#gbBody)"/>
-              <circle cx="50" cy="18" r="18" fill="url(#gbBody)"/>
-              <path d="M 36 35 L 64 35 L 74 72 L 58 72 L 50 52 L 42 72 L 26 72 Z" fill="url(#gbBody)"/>
-              <!-- Глазурь на ногах -->
-              <path d="M 30 68 Q 35 65 40 68" stroke="#fffaf4" stroke-width="3" fill="none" stroke-linecap="round"/>
-              <path d="M 60 68 Q 65 65 70 68" stroke="#fffaf4" stroke-width="3" fill="none" stroke-linecap="round"/>
-            </g>
-
-            <!-- Передний слой (основной) -->
-            <g transform="translate(0, 0)">
-              <!-- Тело -->
-              <circle cx="32" cy="28" r="12" fill="url(#gbBody)"/>
-              <circle cx="68" cy="28" r="12" fill="url(#gbBody)"/>
-              <circle cx="50" cy="18" r="18" fill="url(#gbBody)"/>
-              <path d="M 36 35 L 64 35 L 74 72 L 58 72 L 50 52 L 42 72 L 26 72 Z" fill="url(#gbBody)"/>
-
-              <!-- Румянец / блик на голове -->
-              <ellipse cx="42" cy="12" rx="6" ry="3" fill="rgba(255,255,255,0.3)" transform="rotate(-15, 42, 12)"/>
-
-              <!-- Глаза и улыбка -->
-              <ellipse cx="43" cy="18" rx="2.5" ry="3.5" fill="#fffaf4"/>
-              <ellipse cx="57" cy="18" rx="2.5" ry="3.5" fill="#fffaf4"/>
-              <path d="M 44 24 Q 50 28 56 24" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/>
-
-              <!-- Пуговицы -->
-              <circle cx="48" cy="42" r="2.5" fill="#e74c3c"/>
-              <circle cx="52" cy="50" r="2.5" fill="#e74c3c"/>
-
-              <!-- Глазурь на руках (зигзаг) -->
-              <path d="M 24 33 L 28 30 L 32 34 L 36 30" stroke="#fffaf4" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M 64 30 L 68 34 L 72 30 L 76 33" stroke="#fffaf4" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-
-              <!-- Глазурь на ногах (волна) -->
-              <path d="M 30 68 Q 35 62 40 68 T 48 68" stroke="#fffaf4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-              <path d="M 52 68 Q 60 62 65 68 T 70 68" stroke="#fffaf4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            </g>
-          </g>
-        </svg>
-      </div>
-      <div class="card-content">
-        <div class="card-tags">
-          <span class="card-tag">Выпечка</span>
-          <span class="card-tag">Десерт</span>
-        </div>
-        <div class="card-title">Пряничный человечек</div>
-        <div class="card-desc">Классический имбирный пряник с глазурью. Мягкий и ароматный.</div>
-      </div>
-      <div class="card-arrow">
-        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-      </div>
+      <div class="card-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
     </a>
 
   </div>
@@ -318,13 +220,12 @@
   <!-- Заглушка -->
   <div class="empty-state" id="emptyState">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-      <circle cx="11" cy="11" r="8"></circle>
-      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      <line x1="8" y1="11" x2="14" y2="11"></line>
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>
     </svg>
     <p>Ничего не нашлось. Попробуйте другой запрос.</p>
   </div>
 
+  <p class="hint-bar">Зажмите карточку рецепта, чтобы прочитать длинное описание целиком</p>
 </div>
 
 <script>
@@ -345,7 +246,6 @@
     cards.forEach(card => {
       const title = card.dataset.title || '';
       const categories = card.dataset.category || '';
-      
       const matchesSearch = title.includes(query);
       const matchesCategory = currentCategory === 'all' || categories.includes(currentCategory);
 
@@ -359,7 +259,93 @@
 
     document.getElementById('emptyState').style.display = visibleCount === 0 ? 'block' : 'none';
   }
-</script>
 
+  // Бегущая строка при удержании карточки (едет влево до конца, пауза, повтор)
+  let holdTimer = null;
+  let activeCard = null;
+  let marqueeRaf = null;
+  let wasLongPress = false;
+
+  function startMarqueeLoop(card) {
+    const items = card.querySelectorAll('.card-title, .card-desc');
+    const trackers = Array.from(items).map(el => {
+      const wrapWidth = el.parentElement.clientWidth;
+      const textWidth = el.scrollWidth;
+      const dist = Math.max(0, textWidth - wrapWidth + 12);
+      return { el, dist };
+    });
+
+    const maxDist = Math.max(...trackers.map(t => t.dist));
+    if (maxDist <= 0) return;
+
+    const speed = 55;
+    const startDelay = 300;
+    const endPause = 900;
+    const cycleStart = performance.now();
+
+    function step(now) {
+      if (activeCard !== card) return;
+      const elapsed = now - cycleStart;
+
+      trackers.forEach(({ el, dist }) => {
+        if (dist <= 0) return;
+        const moveDur = (dist / speed) * 1000;
+        const totalCycle = startDelay + moveDur + endPause;
+        const localTime = elapsed % totalCycle;
+
+        let offset = 0;
+        if (localTime > startDelay && localTime <= startDelay + moveDur) {
+          offset = ((localTime - startDelay) / moveDur) * dist;
+        } else if (localTime > startDelay + moveDur) {
+          offset = dist;
+        }
+        el.style.transform = `translateX(-${offset}px)`;
+      });
+
+      marqueeRaf = requestAnimationFrame(step);
+    }
+
+    marqueeRaf = requestAnimationFrame(step);
+  }
+
+  function stopMarquee() {
+    clearTimeout(holdTimer);
+    cancelAnimationFrame(marqueeRaf);
+    if (activeCard) {
+      activeCard.classList.remove('holding');
+      activeCard.querySelectorAll('.card-title, .card-desc').forEach(el => {
+        el.style.transform = '';
+      });
+      activeCard = null;
+    }
+  }
+
+  document.querySelectorAll('.recipe-card').forEach(card => {
+    const onDown = (e) => {
+      if (e.button && e.button !== 0) return;
+      wasLongPress = false;
+      holdTimer = setTimeout(() => {
+        wasLongPress = true;
+        activeCard = card;
+        card.classList.add('holding');
+        startMarqueeLoop(card);
+      }, 220);
+    };
+
+    card.addEventListener('pointerdown', onDown);
+    card.addEventListener('pointerup', stopMarquee);
+    card.addEventListener('pointerleave', stopMarquee);
+    card.addEventListener('pointercancel', stopMarquee);
+
+    card.addEventListener('click', (e) => {
+      if (wasLongPress) {
+        e.preventDefault();
+        wasLongPress = false;
+      }
+    });
+
+    card.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+</script>
 </body>
 </html>
