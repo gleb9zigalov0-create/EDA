@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Королевская глазурь для пряников — Идеальный рецепт</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(160deg, #fdfbf7 0%, #f5e6e8 100%);
+    --card: #ffffff;
+    --brown: #4a2811;
+    --berry: #c0392b;
+    --berry-dark: #922b21;
+    --cream: #f9ebea;
+    --text-muted: #8a6e6a;
+    --shadow-soft: 0 8px 24px rgba(146, 43, 33, 0.08);
+    --shadow-btn: 0 8px 20px rgba(192, 57, 43, 0.25);
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  
+  body { 
+    background: var(--bg-gradient); 
+    color: var(--brown); 
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  #home { padding: 24px 20px 110px; max-width: 520px; margin: 0 auto; transition: opacity 0.4s ease, transform 0.4s ease; }
+  #home.hidden { opacity: 0; transform: scale(0.98); pointer-events: none; }
+
+  .hero-section { position: relative; border-radius: 28px; overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow-soft); background: #fff; border: 1px solid rgba(255,255,255,0.6); }
+  canvas.hero-canvas { width: 100%; height: 185px; display: block; border-bottom: 1px solid rgba(74,40,17,0.05); }
+  
+  .hero-text { padding: 20px 20px 24px; text-align: center; }
+  h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; color: var(--berry-dark); }
+  .sub { font-size: 15px; color: var(--text-muted); line-height: 1.4; }
+
+  .portions-wrap { background: rgba(255,255,255,0.75); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 6px; border-radius: 20px; display: flex; gap: 4px; margin-bottom: 24px; box-shadow: inset 0 2px 6px rgba(0,0,0,0.03), 0 4px 12px rgba(74,40,17,0.04); border: 1px solid rgba(255,255,255,0.8); }
+  .p-btn { flex: 1; padding: 12px 0; border-radius: 14px; border: none; background: transparent; color: var(--text-muted); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+  .p-btn.active { background: var(--card); color: var(--berry); box-shadow: 0 4px 10px rgba(146,43,33,0.1); transform: translateY(-1px); }
+
+  .list-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; padding: 0 4px; }
+  .list-header h2 { font-size: 18px; font-weight: 800; }
+  .list-header span { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .list { background: var(--card); border-radius: 24px; padding: 8px 20px; box-shadow: var(--shadow-soft); border: 1px solid rgba(255,255,255,0.8); }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px dashed rgba(192, 57, 43, 0.18); font-size: 15px; cursor: pointer; user-select: none; }
+  .item:last-child { border: none; }
+  
+  .item-left { display: flex; align-items: center; gap: 12px; }
+  .checkbox { width: 22px; height: 22px; flex-shrink: 0; border-radius: 8px; border: 2px solid var(--cream); background: var(--cream); display: flex; justify-content: center; align-items: center; transition: all 0.2s; }
+  .checkbox svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.2s; }
+  .item.checked .checkbox { background: var(--berry); border-color: var(--berry); }
+  .item.checked .checkbox svg { opacity: 1; }
+  .item.checked span { text-decoration: line-through; color: var(--text-muted); }
+  .item b { font-weight: 700; color: var(--berry-dark); font-variant-numeric: tabular-nums; margin-left: 8px; white-space: nowrap; }
+
+  .start-btn { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 480px; padding: 20px; background: linear-gradient(135deg, #d9483b, #922b21); color: #fff; border: none; border-radius: 20px; font-size: 18px; font-weight: 800; letter-spacing: 0.3px; box-shadow: var(--shadow-btn); cursor: pointer; z-index: 10; }
+  .start-btn:active { transform: translateX(-50%) scale(0.97); }
+
+  #cook { position: fixed; inset: 0; background: var(--bg-gradient); height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; padding: 16px 20px 24px; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; z-index: 50; max-width: 520px; margin: 0 auto; }
+  #cook.active { opacity: 1; pointer-events: auto; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; }
+  .badge { background: var(--card); padding: 8px 14px; border-radius: 14px; font-size: 13px; font-weight: 800; color: var(--berry-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid rgba(255,255,255,0.8); }
+  .mic-pill { display: flex; align-items: center; gap: 8px; background: #e8f5e9; color: #1b5e20; padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .mic-pill.off { background: rgba(255,255,255,0.7); color: var(--text-muted); }
+  .dot { width: 8px; height: 8px; background: #2e7d32; border-radius: 50%; animation: pulse 1.4s infinite; box-shadow: 0 0 0 3px rgba(46,125,50,0.2); }
+  .mic-pill.off .dot { background: #a8988c; animation: none; box-shadow: none; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.6; } }
+
+  .stage-wrap { width: 100%; max-width: 400px; margin: 10px auto; position: relative; border-radius: 28px; box-shadow: 0 16px 40px rgba(74,40,17,0.15); overflow: hidden; border: 4px solid #fff; background: #3b2313; }
+  #scene { width: 100%; height: 240px; display: block; }
+  
+  .info-tag { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,0.9); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; color: var(--berry-dark); box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 2; }
+  .replay-btn { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.9); backdrop-filter: blur(8px); border: none; border-radius: 12px; padding: 6px 10px; font-size: 14px; font-weight: 800; color: var(--berry-dark); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 2; }
+
+  .text-box { text-align: center; padding: 0 6px; margin-top: 4px; overflow-y: auto; max-height: 220px; }
+  .step-title { font-size: 20px; font-weight: 800; color: var(--brown); margin-bottom: 6px; line-height: 1.2; }
+  .step-desc { font-size: 14px; line-height: 1.45; color: var(--text-muted); font-weight: 500; }
+
+  .timer-box { display: none; margin: 12px auto 0; background: var(--card); border: 2px solid var(--berry); border-radius: 16px; padding: 10px 20px; font-size: 17px; font-weight: 800; color: var(--berry-dark); width: fit-content; cursor: pointer; box-shadow: 0 4px 12px rgba(192,57,43,0.15); }
+
+  .controls { display: flex; gap: 12px; margin-top: auto; padding-top: 8px; }
+  .btn { flex: 1; padding: 17px; border: none; border-radius: 18px; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 0.15s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-prev { background: var(--card); color: var(--text-muted); box-shadow: 0 4px 12px rgba(74,40,17,0.06); border: 1px solid rgba(74,40,17,0.05); }
+  .btn-next { background: linear-gradient(135deg, #d9483b, #922b21); color: #fff; box-shadow: var(--shadow-btn); }
+</style>
+</head>
+<body>
+
+<div id="home">
+  <div class="hero-section">
+    <canvas id="heroCanvas" class="hero-canvas" width="680" height="300"></canvas>
+    <div class="hero-text">
+      <h1>Королевская глазурь</h1>
+      <p class="sub">Белоснежный и красный айсинг. Быстро застывает, блестит и не крошится.</p>
+    </div>
+  </div>
+
+  <div class="portions-wrap">
+    <button class="p-btn" onclick="setPortions(0.5, this)">На 10 шт.</button>
+    <button class="p-btn active" onclick="setPortions(1, this)">На 20 шт.</button>
+    <button class="p-btn" onclick="setPortions(1.5, this)">На 30 шт.</button>
+  </div>
+
+  <div class="list-header">
+    <h2>Ингредиенты</h2>
+    <span>отметьте готовое</span>
+  </div>
+
+  <div class="list" id="ing-list"></div>
+  
+  <button class="start-btn" onclick="startCooking()">Приготовить по шагам</button>
+</div>
+
+<div id="cook">
+  <div class="top-bar">
+    <span class="badge" id="step-badge">Шаг 1 из 4</span>
+    <div class="mic-pill" id="mic-pill"><div class="dot"></div><span id="mic-text">Скажите «Дальше»</span></div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="info-tag" id="stage-tag">Подготовка</div>
+    <button class="replay-btn" onclick="replayAnim()">↻</button>
+    <canvas id="scene" width="760" height="450"></canvas>
+  </div>
+
+  <div class="text-box">
+    <div class="step-title" id="s-title"></div>
+    <div class="step-desc" id="s-desc"></div>
+    <div class="timer-box" id="timer-box" onclick="toggleTimer()">⏱ Тест 10 секунд</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-prev" onclick="changeStep(-1)">Назад</button>
+    <button class="btn btn-next" onclick="changeStep(1)" id="next-btn">Дальше</button>
+  </div>
+</div>
+<script>
+let mult = 1, current = 0, recognition, timerInterval = null, secondsLeft = 10;
+let animStart = 0, animFrame;
+
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeInOutQuad = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+const baseIngs = [
+  { name: "Яичный белок (охлаждённый)", val: 1, unit: "шт." },
+  { name: "Сахарная пудра (мелкого помола)", val: 180, unit: "г" },
+  { name: "Лимонный сок (свежевыжатый)", val: 1, unit: "ч. л." },
+  { name: "Красный пищевой краситель (гелевый)", val: 3, unit: "капли" },
+  { name: "Кондитерские мешки (или плотные пакеты)", val: 2, unit: "шт." }
+];
+
+function drawWoodBackground(c, w, h) {
+  let grad = c.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#3b2313'); grad.addColorStop(1, '#1f1107');
+  c.fillStyle = grad; c.fillRect(0, 0, w, h);
+
+  c.strokeStyle = 'rgba(0,0,0,0.15)'; c.lineWidth = 4;
+  for(let i=0; i<w; i+=25) {
+    c.beginPath(); c.moveTo(i, 0); c.bezierCurveTo(i+50, h/3, i-20, h/1.5, i+30, h); c.stroke();
+  }
+  
+  grad = c.createRadialGradient(w/2, 0, 50, w/2, 0, w);
+  grad.addColorStop(0, 'rgba(255,210,180,0.18)'); grad.addColorStop(1, 'transparent');
+  c.fillStyle = grad; c.fillRect(0, 0, w, h);
+}
+
+function drawShadow(c, x, y, rx, ry, alpha = 0.4) {
+  c.fillStyle = `rgba(0,0,0,${alpha})`;
+  c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill();
+}
+
+function drawRealisticWhisk(c, x, y, rot) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+
+  let handleGrad = c.createLinearGradient(-8, -95, 8, -95);
+  handleGrad.addColorStop(0, '#78909c');
+  handleGrad.addColorStop(0.35, '#eceff1');
+  handleGrad.addColorStop(0.7, '#90a4ae');
+  handleGrad.addColorStop(1, '#455a64');
+  c.fillStyle = handleGrad;
+  c.beginPath();
+  c.roundRect(-7, -95, 14, 80, 7);
+  c.fill();
+  c.strokeStyle = '#37474f';
+  c.lineWidth = 1.5;
+  c.stroke();
+
+  c.strokeStyle = '#b0bec5';
+  c.lineWidth = 2.5;
+  c.beginPath();
+  c.arc(0, -98, 5, 0, Math.PI * 2);
+  c.stroke();
+
+  c.fillStyle = '#546e7a';
+  c.beginPath();
+  c.roundRect(-8, -20, 16, 12, 3);
+  c.fill();
+
+  const loops = new Array(18, 12, 6);
+  loops.forEach((rx, idx) => {
+    c.strokeStyle = idx % 2 === 0 ? '#cfd8dc' : '#90a4ae';
+    c.lineWidth = 2.4;
+    c.beginPath();
+    c.moveTo(0, -10);
+    c.bezierCurveTo(-rx * 1.4, 25, -rx * 1.3, 68, 0, 72);
+    c.bezierCurveTo(rx * 1.3, 68, rx * 1.4, 25, 0, -10);
+    c.stroke();
+  });
+
+  c.strokeStyle = 'rgba(255,255,255,0.85)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(-4, -4);
+  c.bezierCurveTo(-24, 24, -22, 58, -4, 68);
+  c.stroke();
+
+  c.restore();
+}
+
+function drawPipingBag(c, x, y, rot, fillColor, scale = 1) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.scale(scale, scale);
+
+  // Глазурь внутри конуса
+  c.fillStyle = fillColor;
+  c.beginPath();
+  c.moveTo(0, 62);
+  c.lineTo(25, -18);
+  c.lineTo(-25, -18);
+  c.closePath();
+  c.fill();
+
+  // Прозрачный конус мешка с бликом
+  c.fillStyle = 'rgba(255,255,255,0.28)';
+  c.strokeStyle = '#b0bec5';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(0, 64);
+  c.lineTo(32, -45);
+  c.lineTo(-32, -45);
+  c.closePath();
+  c.fill(); c.stroke();
+
+  // Зажим сверху
+  c.fillStyle = fillColor === '#d63031' ? '#922b21' : '#e0d6cc';
+  c.beginPath();
+  c.roundRect(-24, -46, 48, 9, 4);
+  c.fill();
+
+  // Металлический носик-насадка
+  c.fillStyle = '#90a4ae';
+  c.beginPath();
+  c.moveTo(0, 76);
+  c.lineTo(7, 56);
+  c.lineTo(-7, 56);
+  c.closePath();
+  c.fill();
+
+  c.restore();
+}
+
+function drawHero() {
+  const c = document.getElementById('heroCanvas').getContext('2d');
+  c.clearRect(0, 0, 680, 300);
+  drawWoodBackground(c, 680, 300);
+
+  // Миска с глянцевой белой глазурью в центре
+  drawShadow(c, 340, 245, 130, 20);
+  c.fillStyle = '#5c3419'; c.beginPath(); c.ellipse(340, 175, 115, 22, 0, 0, Math.PI*2); c.fill();
+  c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(340, 180, 108, 19, 0, 0, Math.PI*2); c.fill();
+
+  let bowlGrad = c.createLinearGradient(225, 175, 455, 250);
+  bowlGrad.addColorStop(0, '#fffdf9'); bowlGrad.addColorStop(1, '#cbb6a0');
+  c.fillStyle = bowlGrad;
+  c.beginPath();
+  c.moveTo(225, 175);
+  c.bezierCurveTo(220, 255, 460, 255, 455, 175);
+  c.bezierCurveTo(415, 196, 265, 196, 225, 175);
+  c.fill(); c.strokeStyle = '#8c6244'; c.lineWidth = 3; c.stroke();
+
+  // Два кондитерских мешка по бокам (белый и красный)
+  drawPipingBag(c, 165, 165, -0.45, '#fffaf4', 1.25);
+  drawPipingBag(c, 515, 165, 0.45, '#d63031', 1.25);
+}
+function renderIngredients() {
+  document.getElementById('ing-list').innerHTML = baseIngs.map((i) => {
+    let amount = Math.round(i.val * mult * 10) / 10;
+    let unit = i.unit;
+
+    if (i.name.includes("Яичный белок")) {
+      if (mult === 0.5) { amount = "0.5"; unit = "шт. (~18 г)"; }
+      else if (mult === 1) { amount = "1"; unit = "шт. (~35 г)"; }
+      else { amount = "1.5"; unit = "шт. (~52 г)"; }
+    } else if (i.name.includes("Сахарная пудра")) {
+      amount = Math.round(180 * mult);
+    } else if (i.name.includes("Лимонный сок")) {
+      if (mult === 0.5) amount = "½";
+      else if (mult === 1.5) amount = "1.5";
+    } else if (i.name.includes("краситель")) {
+      amount = Math.round(3 * mult);
+      unit = amount === 1 ? "капля" : (amount <= 4 ? "капли" : "капель");
+    } else if (i.name.includes("Кондитерские мешки")) {
+      amount = 2;
+      unit = "шт.";
+    }
+
+    return `
+      <div class="item" onclick="this.classList.toggle('checked')">
+        <div class="item-left">
+          <div class="checkbox">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span>${i.name}</span>
+        </div>
+        <b>${amount} ${unit}</b>
+      </div>
+    `;
+  }).join('');
+}
+
+function setPortions(m, btn) {
+  mult = m;
+  document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderIngredients();
+  if (document.getElementById('cook').classList.contains('active')) renderStep();
+}
+
+function getSteps() {
+  const powder = Math.round(180 * mult);
+  const drops = Math.round(3 * mult);
+  const eggDesc = mult === 0.5 ? "половину белка (~18 г)" : (mult === 1 ? "1 яичный белок (~35 г)" : "1,5 яичного белка (~52 г)");
+  const lemonDesc = mult === 0.5 ? "½ ч. л." : (mult === 1 ? "1 ч. л." : "1,5 ч. л.");
+
+  return [
+    {
+      tag: `Белок + ${powder} г пудры`,
+      title: "1. Отделяем белок и просеиваем пудру",
+      desc: `Аккуратно отделите ${eggDesc} от желтка в идеально сухую миску (ни капли желтка или жира!). Просейте туда через сито ${powder} г мелкой сахарной пудры.`
+    },
+    {
+      tag: `Взбивание + лимон`,
+      title: "2. Взбиваем и добавляем лимонный сок",
+      desc: `Перемешайте пудру с белком, затем взбивайте венчиком 2–3 минуты до плотной белоснежной массы. В конце влейте ${lemonDesc} лимонного сока для глянца и эластичности.`
+    },
+    {
+      tag: `Проверка: 10 секунд`,
+      title: "3. Проверяем густоту «10 секунд»",
+      desc: `Поднимите венчик и проведите полоску глазури по поверхности. След должен полностью разгладиться за 10–12 секунд (если густо — добавьте пару капель воды, если жидко — чуть пудры).`
+    },
+    {
+      tag: `2 цвета: белый + красный`,
+      title: "4. Окрашиваем и фасуем в мешки",
+      desc: `Отложите ⅓ глазури в пиалу и вмешайте ${drops} капли красного гелевого красителя. Переложите белую и красную глазурь в два кондитерских мешка и срежьте кончик на 1–2 мм.`
+    }
+  ];
+}
+
+// ---------- ГЛАВНЫЙ РЕНДЕР СЦЕНЫ ----------
+function renderCanvas(now) {
+  const c = document.getElementById('scene').getContext('2d');
+  const t = Math.min((now - animStart) / 1000, 6.0);
+  const w = 760, h = 450;
+  c.clearRect(0, 0, w, h);
+  drawWoodBackground(c, w, h);
+
+  const bowlX = 380, bowlY = 275;
+
+  if (current === 0) {
+    // ШАГ 1: РАЗБИВАНИЕ ЯЙЦА -> БЕЛОК В МИСКУ, ЖЕЛТОК В СТОРОНУ -> ПРОСЕИВАНИЕ ПУДРЫ
+    drawShadow(c, bowlX, bowlY + 80, 160, 24);
+    c.fillStyle = '#3d1c08'; c.beginPath(); c.ellipse(bowlX, bowlY, 155, 28, 0, 0, Math.PI * 2); c.fill();
+
+    // Пиала слева для желтка
+    drawShadow(c, 165, 342, 75, 14);
+    c.fillStyle = '#e8dacb'; c.beginPath(); c.ellipse(165, 315, 72, 16, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.moveTo(93, 315); c.bezierCurveTo(95, 355, 235, 355, 237, 315); c.closePath(); c.fill();
+
+    // Белок в основной миске
+    if (t > 0.7) {
+      const bp = clamp((t - 0.7) / 0.5, 0, 1);
+      c.fillStyle = 'rgba(255, 253, 245, 0.85)';
+      c.beginPath(); c.ellipse(bowlX, bowlY + 6, 125 * bp, 19 * bp, 0, 0, Math.PI * 2); c.fill();
+    }
+
+    // Горка сахарной пудры поверх белка
+    if (t > 1.8) {
+      const pp = easeOutCubic(clamp((t - 1.8) / 1.4, 0, 1));
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.ellipse(bowlX, bowlY + 4, 145 * pp, 24 * pp, 0, 0, Math.PI * 2); c.fill();
+    }
+
+    // 1. Разбивание яйца (0.0 - 1.5 сек)
+    if (t < 1.6) {
+      const crack = t > 0.35 ? easeOutCubic(clamp((t - 0.35) / 0.35, 0, 1)) : 0;
+      const fade = t > 1.25 ? 1 - (t - 1.25) / 0.35 : 1;
+
+      // Падающий прозрачный белок в главную миску
+      if (crack > 0.25 && t < 1.25) {
+        const dropP = (t - 0.35) / 0.9;
+        const by = 140 + dropP * 135;
+        c.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        c.beginPath(); c.ellipse(bowlX, by, 18, 24, 0, 0, Math.PI * 2); c.fill();
+      }
+
+      // Желток улетает в левую пиалу
+      const yolkP = easeInOutQuad(clamp((t - 0.45) / 0.85, 0, 1));
+      const yx = bowlX - yolkP * (bowlX - 165);
+      const yy = 125 - Math.sin(yolkP * Math.PI) * 35 + yolkP * 190;
+      c.fillStyle = '#ffb300';
+      c.beginPath(); c.arc(yx, yy, 14, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.45)';
+      c.beginPath(); c.arc(yx - 4, yy - 4, 4, 0, Math.PI * 2); c.fill();
+
+      // Половинки скорлупы
+      c.save(); c.globalAlpha = fade;
+      c.translate(bowlX - crack * 34, 115 - crack * 10); c.rotate(-crack * 0.65);
+      c.fillStyle = '#f7e6d4'; c.strokeStyle = '#bfa58a'; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(0, 0, 24, Math.PI * 0.5, Math.PI * 1.5); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+
+      c.save(); c.globalAlpha = fade;
+      c.translate(bowlX + crack * 34, 115 - crack * 10); c.rotate(crack * 0.65);
+      c.fillStyle = '#f7e6d4'; c.strokeStyle = '#bfa58a'; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(0, 0, 24, -Math.PI * 0.5, Math.PI * 0.5); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    }
+
+    // 2. Сито просеивает сахарную пудру (1.5 - 3.6 сек)
+    if (t >= 1.5 && t < 3.6) {
+      const lt = t - 1.5;
+      const fade = lt > 1.7 ? 1 - (lt - 1.7) / 0.4 : 1;
+      const sx = bowlX + Math.sin(lt * 22) * 20;
+
+      c.save(); c.globalAlpha = fade;
+      c.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      for (let i = 0; i < 18; i++) {
+        const px = sx - 65 + i * 7.5;
+        const py = 165 + ((lt * 190 + i * 23) % 105);
+        c.beginPath(); c.arc(px, py, 2.8, 0, Math.PI * 2); c.fill();
+      }
+
+      // Сито
+      c.fillStyle = '#cfd8dc'; c.strokeStyle = '#546e7a'; c.lineWidth = 3;
+      c.beginPath(); c.roundRect(sx - 85, 118, 170, 32, 6); c.fill(); c.stroke();
+      c.fillStyle = '#78909c';
+      c.beginPath(); c.roundRect(sx + 85, 128, 72, 12, 5); c.fill();
+      c.restore();
+    }
+
+    // Передняя стенка миски
+    let g = c.createLinearGradient(bowlX - 155, bowlY, bowlX + 155, bowlY + 100);
+    g.addColorStop(0, '#fdfcfb'); g.addColorStop(0.5, '#e8dacb'); g.addColorStop(1, '#b8a18d');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(bowlX - 155, bowlY);
+    c.bezierCurveTo(bowlX - 165, bowlY + 115, bowlX + 165, bowlY + 115, bowlX + 155, bowlY);
+    c.bezierCurveTo(bowlX + 105, bowlY + 28, bowlX - 105, bowlY + 28, bowlX - 155, bowlY);
+    c.fill(); c.strokeStyle = '#6e4226'; c.lineWidth = 3.5; c.stroke();
+  } else if (current === 1) {
+    // ШАГ 2: ВЗБИВАНИЕ ДО БЕЛОСНЕЖНЫХ ПИКОВ + ДОБАВЛЕНИЕ ЛИМОННОГО СОКА
+    drawShadow(c, bowlX, bowlY + 80, 160, 24);
+    c.fillStyle = '#3d1c08'; c.beginPath(); c.ellipse(bowlX, bowlY, 155, 28, 0, 0, Math.PI * 2); c.fill();
+
+    // Глянцевая белая масса (становится пышнее и ярче)
+    const whipP = easeOutCubic(clamp(t / 2.2, 0, 1));
+    c.fillStyle = whipP > 0.5 ? '#ffffff' : '#f7f3eb';
+    c.beginPath(); c.ellipse(bowlX, bowlY + 5 - whipP * 3, 148, 22 + whipP * 3, 0, 0, Math.PI * 2); c.fill();
+
+    // Волна при взбивании
+    if (t < 2.3) {
+      c.strokeStyle = 'rgba(215, 205, 195, 0.7)';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.ellipse(bowlX + Math.sin(t * 14) * 18, bowlY + 4, 85, 11, 0, 0, Math.PI * 1.4);
+      c.stroke();
+    }
+
+    // Блик глянца после добавления лимонного сока
+    if (t > 2.9) {
+      const gloss = clamp((t - 2.9) / 0.8, 0, 1);
+      c.fillStyle = `rgba(255, 255, 255, ${gloss * 0.9})`;
+      c.beginPath(); c.ellipse(bowlX - 45, bowlY + 1, 48, 8, -0.15, 0, Math.PI * 2); c.fill();
+    }
+
+    // Стальной венчик взбивает (0.0 - 2.1 сек и 3.4 - 4.6 сек)
+    if (t < 2.2 || (t > 3.3 && t < 4.7)) {
+      const swingX = Math.sin(t * 14) * 46;
+      const rot = Math.sin(t * 14) * 0.22;
+      drawRealisticWhisk(c, bowlX + swingX, 195, rot);
+    }
+
+    // Долька лимона выжимает сок (2.1 - 3.4 сек)
+    if (t >= 2.1 && t < 3.4) {
+      const lt = t - 2.1;
+      const enter = easeOutCubic(clamp(lt / 0.3, 0, 1));
+      const exit = lt > 1.0 ? (lt - 1.0) / 0.3 : 0;
+      const squeeze = lt > 0.3 && lt < 0.95 ? Math.sin(((lt - 0.3) / 0.65) * Math.PI) : 0;
+
+      // Капли лимонного сока
+      if (squeeze > 0.4) {
+        c.fillStyle = '#fff59d';
+        for (let i = 0; i < 4; i++) {
+          const dy = 155 + ((lt * 240 + i * 28) % 115);
+          c.beginPath();
+          c.arc(bowlX - 8 + (i % 2) * 16, dy, 4, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+
+      c.save();
+      c.globalAlpha = 1 - exit;
+      c.translate(bowlX, 105 + enter * 15 - exit * 60);
+      c.scale(1 - squeeze * 0.14, 1 + squeeze * 0.08);
+
+      // Долька лимона
+      c.fillStyle = '#fdd835';
+      c.strokeStyle = '#f9a825';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, 0, 44, 0, Math.PI);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // Белая прослойка и мякоть
+      c.fillStyle = '#fffde7';
+      c.beginPath(); c.arc(0, 0, 38, 0.05, Math.PI - 0.05); c.closePath(); c.fill();
+      c.fillStyle = '#ffee58';
+      c.beginPath(); c.arc(0, 0, 33, 0.1, Math.PI - 0.1); c.closePath(); c.fill();
+
+      c.restore();
+    }
+
+    // Передняя стенка миски
+    let g = c.createLinearGradient(bowlX - 155, bowlY, bowlX + 155, bowlY + 100);
+    g.addColorStop(0, '#fdfcfb'); g.addColorStop(0.5, '#e8dacb'); g.addColorStop(1, '#b8a18d');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(bowlX - 155, bowlY);
+    c.bezierCurveTo(bowlX - 165, bowlY + 115, bowlX + 165, bowlY + 115, bowlX + 155, bowlY);
+    c.bezierCurveTo(bowlX + 105, bowlY + 28, bowlX - 105, bowlY + 28, bowlX - 155, bowlY);
+    c.fill(); c.strokeStyle = '#6e4226'; c.lineWidth = 3.5; c.stroke();
+
+  } else if (current === 2) {
+    // ШАГ 3: ТЕСТ «10 СЕКУНД» — ВЕНЧИК ПОДНИМАЕТСЯ, СТЕКАЕТ ЛЕНТА И РАЗГЛАЖИВАЕТСЯ
+    drawShadow(c, bowlX, bowlY + 80, 160, 24);
+    c.fillStyle = '#3d1c08'; c.beginPath(); c.ellipse(bowlX, bowlY, 155, 28, 0, 0, Math.PI * 2); c.fill();
+
+    // Поверхность глазури
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.ellipse(bowlX, bowlY + 3, 148, 24, 0, 0, Math.PI * 2); c.fill();
+
+    // Подъем венчика вверх (0.0 - 1.2 сек)
+    const liftP = easeOutCubic(clamp(t / 1.2, 0, 1));
+    const whiskY = 205 - liftP * 85;
+    drawRealisticWhisk(c, bowlX, whiskY, 0);
+
+    // Стекающая лента глазури с кончика венчика
+    if (liftP > 0.2 && t < 2.8) {
+      const dripAlpha = t > 2.2 ? 1 - (t - 2.2) / 0.6 : 1;
+      c.save();
+      c.globalAlpha = dripAlpha;
+      c.strokeStyle = '#fffaf4';
+      c.lineWidth = 7;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(bowlX, whiskY + 70);
+      c.quadraticCurveTo(bowlX + Math.sin(t * 6) * 8, (whiskY + 70 + bowlY) / 2, bowlX, bowlY + 4);
+      c.stroke();
+      c.restore();
+    }
+
+    // След-ленточка на поверхности, которая плавно растворяется за 10 секунд
+    if (t > 0.8) {
+      const meltP = clamp((t - 0.8) / 4.2, 0, 1);
+      c.save();
+      c.globalAlpha = 1 - meltP;
+      c.strokeStyle = '#e0d4c8';
+      c.lineWidth = 6 * (1 - meltP * 0.5);
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(bowlX - 45, bowlY + 3);
+      c.bezierCurveTo(bowlX - 15, bowlY - 6, bowlX + 15, bowlY + 12, bowlX + 45, bowlY + 2);
+      c.stroke();
+      c.restore();
+    }
+
+    // Передняя стенка миски
+    let g = c.createLinearGradient(bowlX - 155, bowlY, bowlX + 155, bowlY + 100);
+    g.addColorStop(0, '#fdfcfb'); g.addColorStop(0.5, '#e8dacb'); g.addColorStop(1, '#b8a18d');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(bowlX - 155, bowlY);
+    c.bezierCurveTo(bowlX - 165, bowlY + 115, bowlX + 165, bowlY + 115, bowlX + 155, bowlY);
+    c.bezierCurveTo(bowlX + 105, bowlY + 28, bowlX - 105, bowlY + 28, bowlX - 155, bowlY);
+    c.fill(); c.strokeStyle = '#6e4226'; c.lineWidth = 3.5; c.stroke();
+
+    // Визуальный индикатор «10 сек» в углу сцены
+    if (t > 1.0) {
+      const secLeft = Math.max(0, Math.ceil(10 - ((t - 1.0) / 4.0) * 10));
+      c.fillStyle = 'rgba(20, 26, 33, 0.78)';
+      c.beginPath(); c.roundRect(w - 145, 20, 120, 40, 12); c.fill();
+      c.fillStyle = secLeft === 0 ? '#00e676' : '#ffffff';
+      c.font = 'bold 17px system-ui, sans-serif';
+      c.textAlign = 'center';
+      c.fillText(secLeft === 0 ? 'Готово ✓' : `${secLeft} сек...`, w - 85, 46);
+    }
+
+  } else if (current === 3) {
+    // ШАГ 4: ОКРАШИВАНИЕ В КРАСНЫЙ И ФАСОВКА В ДВА КОНДИТЕРСКИХ МЕШКА
+    c.fillStyle = '#c9a67d'; c.fillRect(0, 355, 760, 95);
+
+    // 1. Большая миска слева (белая глазурь)
+    const lx = 230, ly = 290;
+    drawShadow(c, lx, ly + 65, 115, 18);
+    c.fillStyle = '#3d1c08'; c.beginPath(); c.ellipse(lx, ly, 110, 20, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(lx, ly + 4, 104, 17, 0, 0, Math.PI * 2); c.fill();
+
+    let gLeft = c.createLinearGradient(lx - 110, ly, lx + 110, ly + 75);
+    gLeft.addColorStop(0, '#fdfcfb'); gLeft.addColorStop(1, '#bfa68e');
+    c.fillStyle = gLeft;
+    c.beginPath();
+    c.moveTo(lx - 110, ly);
+    c.bezierCurveTo(lx - 115, ly + 85, lx + 115, ly + 85, lx + 110, ly);
+    c.bezierCurveTo(lx + 75, ly + 20, lx - 75, ly + 20, lx - 110, ly);
+    c.fill(); c.strokeStyle = '#6e4226'; c.lineWidth = 3; c.stroke();
+
+    // 2. Пиала справа (окрашивается из белого в ярко-красный)
+    const rx = 530, ry = 295;
+    drawShadow(c, rx, ry + 60, 95, 16);
+    c.fillStyle = '#3d1c08'; c.beginPath(); c.ellipse(rx, ry, 90, 18, 0, 0, Math.PI * 2); c.fill();
+
+    const colorMix = easeInOutQuad(clamp((t - 1.3) / 1.4, 0, 1));
+    const rCol = Math.round(255 - colorMix * 41);
+    const gCol = Math.round(255 - colorMix * 207);
+    const bCol = Math.round(255 - colorMix * 206);
+    c.fillStyle = `rgb(${rCol}, ${gCol}, ${bCol})`;
+    c.beginPath(); c.ellipse(rx, ry + 4, 84, 15, 0, 0, Math.PI * 2); c.fill();
+
+    let gRight = c.createLinearGradient(rx - 90, ry, rx + 90, ry + 70);
+    gRight.addColorStop(0, '#fdfcfb'); gRight.addColorStop(1, '#bfa68e');
+    c.fillStyle = gRight;
+    c.beginPath();
+    c.moveTo(rx - 90, ry);
+    c.bezierCurveTo(rx - 95, ry + 78, rx + 95, ry + 78, rx + 90, ry);
+    c.bezierCurveTo(rx + 60, ry + 18, rx - 60, ry + 18, rx - 90, ry);
+    c.fill(); c.strokeStyle = '#6e4226'; c.lineWidth = 3; c.stroke();
+
+    // 3. Тюбик с красным красителем капает в правую пиалу (0.2 - 1.5 сек)
+    if (t >= 0.2 && t < 1.5) {
+      const lt = t - 0.2;
+      const enter = easeOutCubic(clamp(lt / 0.3, 0, 1));
+      const exit = lt > 1.0 ? (lt - 1.0) / 0.3 : 0;
+
+      // Капли красителя
+      if (lt > 0.3 && lt < 1.0) {
+        c.fillStyle = '#d63031';
+        for (let i = 0; i < 3; i++) {
+          const dy = 175 + ((lt * 240 + i * 35) % 115);
+          c.beginPath();
+          c.arc(rx, dy, 4.5, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+
+      c.save();
+      c.globalAlpha = 1 - exit;
+      c.translate(rx, 115 + enter * 15 - exit * 65);
+      c.rotate(Math.PI);
+      c.fillStyle = '#e74c3c';
+      c.strokeStyle = '#922b21'; c.lineWidth = 2;
+      c.beginPath(); c.roundRect(-14, -30, 28, 52, 6); c.fill(); c.stroke();
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.moveTo(-6, -30); c.lineTo(6, -30); c.lineTo(2, -44); c.lineTo(-2, -44); c.closePath(); c.fill();
+      c.restore();
+    }
+
+    // 4. Появление двух готовых кондитерских мешков сверху (от 2.8 сек)
+    if (t >= 2.8) {
+      const bagP = easeOutCubic(clamp((t - 2.8) / 0.8, 0, 1));
+      const bagY = 60 + bagP * 85;
+      c.save();
+      c.globalAlpha = bagP;
+      drawPipingBag(c, lx, bagY, -0.15, '#fffaf4', 1.15);
+      drawPipingBag(c, rx, bagY, 0.15, '#d63031', 1.15);
+      c.restore();
+    }
+  }
+
+  let vGrad = c.createRadialGradient(w / 2, h / 2, h * 0.4, w / 2, h / 2, w * 0.7);
+  vGrad.addColorStop(0, 'transparent');
+  vGrad.addColorStop(1, 'rgba(0,0,0,0.4)');
+  c.fillStyle = vGrad;
+  c.fillRect(0, 0, w, h);
+
+  if (t < 6.0) animFrame = requestAnimationFrame(renderCanvas);
+}
+
+// ---------- ЛОГИКА И ИНТЕРФЕЙС ----------
+function startCooking() {
+  document.getElementById('home').classList.add('hidden');
+  setTimeout(() => {
+    document.getElementById('home').style.display = 'none';
+    document.getElementById('cook').classList.add('active');
+    renderStep();
+    initVoice();
+  }, 400);
+}
+
+function renderStep() {
+  const list = getSteps(), s = list[current];
+  document.getElementById('step-badge').innerText = `Шаг ${current + 1} из ${list.length}`;
+  document.getElementById('stage-tag').innerText = s.tag;
+  document.getElementById('s-title').innerText = s.title;
+  document.getElementById('s-desc').innerText = s.desc;
+  document.getElementById('next-btn').innerText = current === list.length - 1 ? 'Готово!' : 'Дальше';
+
+  // Таймер 10 секунд показываем на Шаге 3 (проверка густоты, индекс 2)
+  const timerBox = document.getElementById('timer-box');
+  if (current === 2) {
+    timerBox.style.display = 'block';
+  } else {
+    timerBox.style.display = 'none';
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      secondsLeft = 10;
+      timerBox.innerText = "⏱ Тест 10 секунд";
+    }
+  }
+
+  replayAnim();
+  speak(`${s.title}. ${s.desc}`);
+}
+
+function replayAnim() {
+  cancelAnimationFrame(animFrame);
+  animStart = performance.now();
+  animFrame = requestAnimationFrame(renderCanvas);
+}
+
+function changeStep(dir) {
+  const list = getSteps();
+  if (current + dir >= 0 && current + dir < list.length) {
+    current += dir;
+    renderStep();
+  } else if (current + dir === list.length) {
+    speak("Глазурь готова! Можно украшать пряники.");
+    setTimeout(() => location.reload(), 1800);
+  }
+}
+
+function toggleTimer() {
+  const box = document.getElementById('timer-box');
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    box.innerText = `⏱ Пауза (${secondsLeft} сек)`;
+    return;
+  }
+  if (secondsLeft <= 0) secondsLeft = 10;
+  speak("Засекаю 10 секунд.");
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    box.innerText = `⏱ Осталось: ${secondsLeft} сек`;
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      box.innerText = "🔔 10 секунд прошло!";
+      speak("10 секунд прошло! Если полоска разгладилась — густота идеальная.");
+    }
+  }, 1000);
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ru-RU';
+  u.rate = 0.96;
+  window.speechSynthesis.speak(u);
+}
+
+function initVoice() {
+  const pill = document.getElementById('mic-pill');
+  const micText = document.getElementById('mic-text');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRec) {
+    pill.classList.add('off');
+    micText.innerText = "Голос недоступен";
+    return;
+  }
+
+  recognition = new SpeechRec();
+  recognition.lang = 'ru-RU';
+  recognition.continuous = true;
+
+  recognition.onresult = (e) => {
+    const cmd = e.results[e.results.length - 1][0].transcript.toLowerCase();
+    if (cmd.includes('дальше') || cmd.includes('вперёд') || cmd.includes('вперед')) changeStep(1);
+    if (cmd.includes('назад')) changeStep(-1);
+    if (cmd.includes('повтори')) renderStep();
+    if (cmd.includes('таймер')) toggleTimer();
+  };
+
+  recognition.onerror = () => {
+    pill.classList.add('off');
+    micText.innerText = "Микрофон выкл.";
+  };
+
+  recognition.onend = () => {
+    if (!pill.classList.contains('off')) {
+      try { recognition.start(); } catch (e) {}
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (e) {
+    pill.classList.add('off');
+    micText.innerText = "Микрофон выкл.";
+  }
+}
+
+drawHero();
+renderIngredients();
+</script>
+</body>
+</html>

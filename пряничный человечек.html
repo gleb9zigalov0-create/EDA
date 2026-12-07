@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Пряничный человечек — Идеальный рецепт</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(160deg, #fdfbf7 0%, #f2e8da 100%);
+    --card: #ffffff;
+    --brown: #4a2811;
+    --caramel: #b85d19;
+    --caramel-dark: #8c410d;
+    --cream: #f7ebdb;
+    --text-muted: #8a6e5a;
+    --shadow-soft: 0 8px 24px rgba(74, 40, 17, 0.08);
+    --shadow-btn: 0 8px 20px rgba(184, 93, 25, 0.25);
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  
+  body { 
+    background: var(--bg-gradient); 
+    color: var(--brown); 
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  #home { padding: 24px 20px 110px; max-width: 520px; margin: 0 auto; transition: opacity 0.4s ease, transform 0.4s ease; }
+  #home.hidden { opacity: 0; transform: scale(0.98); pointer-events: none; }
+
+  .hero-section { position: relative; border-radius: 28px; overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow-soft); background: #fff; border: 1px solid rgba(255,255,255,0.6); }
+  canvas.hero-canvas { width: 100%; height: 185px; display: block; border-bottom: 1px solid rgba(74,40,17,0.05); }
+  
+  .hero-text { padding: 20px 20px 24px; text-align: center; }
+  h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; color: var(--caramel-dark); }
+  .sub { font-size: 15px; color: var(--text-muted); line-height: 1.4; }
+
+  .portions-wrap { background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 6px; border-radius: 20px; display: flex; gap: 4px; margin-bottom: 24px; box-shadow: inset 0 2px 6px rgba(0,0,0,0.03), 0 4px 12px rgba(74,40,17,0.04); border: 1px solid rgba(255,255,255,0.8); }
+  .p-btn { flex: 1; padding: 12px 0; border-radius: 14px; border: none; background: transparent; color: var(--text-muted); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+  .p-btn.active { background: var(--card); color: var(--caramel); box-shadow: 0 4px 10px rgba(74,40,17,0.08); transform: translateY(-1px); }
+
+  .list-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; padding: 0 4px; }
+  .list-header h2 { font-size: 18px; font-weight: 800; }
+  .list-header span { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .list { background: var(--card); border-radius: 24px; padding: 8px 20px; box-shadow: var(--shadow-soft); border: 1px solid rgba(255,255,255,0.8); }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px dashed rgba(184, 93, 25, 0.2); font-size: 15px; cursor: pointer; user-select: none; }
+  .item:last-child { border: none; }
+  
+  .item-left { display: flex; align-items: center; gap: 12px; }
+  .checkbox { width: 22px; height: 22px; flex-shrink: 0; border-radius: 8px; border: 2px solid var(--cream); background: var(--cream); display: flex; justify-content: center; align-items: center; transition: all 0.2s; }
+  .checkbox svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.2s; }
+  .item.checked .checkbox { background: var(--caramel); border-color: var(--caramel); }
+  .item.checked .checkbox svg { opacity: 1; }
+  .item.checked span { text-decoration: line-through; color: var(--text-muted); }
+  .item b { font-weight: 700; color: var(--caramel-dark); font-variant-numeric: tabular-nums; margin-left: 8px; white-space: nowrap; }
+
+  .start-btn { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 480px; padding: 20px; background: linear-gradient(135deg, #d17426, #a34d0f); color: #fff; border: none; border-radius: 20px; font-size: 18px; font-weight: 800; letter-spacing: 0.3px; box-shadow: var(--shadow-btn); cursor: pointer; z-index: 10; }
+  .start-btn:active { transform: translateX(-50%) scale(0.97); box-shadow: 0 4px 10px rgba(163,77,15,0.3); }
+
+  #cook { position: fixed; inset: 0; background: var(--bg-gradient); height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; padding: 16px 20px 24px; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; z-index: 50; max-width: 520px; margin: 0 auto; }
+  #cook.active { opacity: 1; pointer-events: auto; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; }
+  .badge { background: var(--card); padding: 8px 14px; border-radius: 14px; font-size: 13px; font-weight: 800; color: var(--caramel-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid rgba(255,255,255,0.8); }
+  .mic-pill { display: flex; align-items: center; gap: 8px; background: #e8f5e9; color: #1b5e20; padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .mic-pill.off { background: rgba(255,255,255,0.7); color: var(--text-muted); }
+  .dot { width: 8px; height: 8px; background: #2e7d32; border-radius: 50%; animation: pulse 1.4s infinite; box-shadow: 0 0 0 3px rgba(46,125,50,0.2); }
+  .mic-pill.off .dot { background: #a8988c; animation: none; box-shadow: none; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.6; } }
+
+  .stage-wrap { width: 100%; max-width: 400px; margin: 10px auto; position: relative; border-radius: 28px; box-shadow: 0 16px 40px rgba(74,40,17,0.15), 0 4px 12px rgba(0,0,0,0.05); overflow: hidden; border: 4px solid #fff; background: #3b2313; }
+  #scene { width: 100%; height: 240px; display: block; }
+  
+  .info-tag { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,0.88); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; color: var(--caramel-dark); box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 2; }
+  .replay-btn { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.88); backdrop-filter: blur(8px); border: none; border-radius: 12px; padding: 6px 10px; font-size: 14px; font-weight: 800; color: var(--caramel-dark); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 2; }
+
+  .text-box { text-align: center; padding: 0 6px; margin-top: 4px; overflow-y: auto; max-height: 220px; }
+  .step-title { font-size: 20px; font-weight: 800; color: var(--brown); margin-bottom: 6px; line-height: 1.2; }
+  .step-desc { font-size: 14px; line-height: 1.45; color: var(--text-muted); font-weight: 500; }
+
+  .timer-box { display: none; margin: 12px auto 0; background: var(--card); border: 2px solid var(--caramel); border-radius: 16px; padding: 10px 20px; font-size: 17px; font-weight: 800; color: var(--caramel-dark); width: fit-content; cursor: pointer; box-shadow: 0 4px 12px rgba(184,93,25,0.15); }
+
+  .controls { display: flex; gap: 12px; margin-top: auto; padding-top: 8px; }
+  .btn { flex: 1; padding: 17px; border: none; border-radius: 18px; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 0.15s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-prev { background: var(--card); color: var(--text-muted); box-shadow: 0 4px 12px rgba(74,40,17,0.06); border: 1px solid rgba(74,40,17,0.05); }
+  .btn-next { background: linear-gradient(135deg, #d17426, #a34d0f); color: #fff; box-shadow: var(--shadow-btn); }
+</style>
+</head>
+<body>
+
+<div id="home">
+  <div class="hero-section">
+    <canvas id="heroCanvas" class="hero-canvas" width="680" height="300"></canvas>
+    <div class="hero-text">
+      <h1>Пряничный человечек</h1>
+      <p class="sub">Классика с белой и красной глазурью. Пряный, мягкий и очень вкусный.</p>
+    </div>
+  </div>
+
+  <div class="portions-wrap">
+    <button class="p-btn" onclick="setPortions(0.5, this)">10 шт.</button>
+    <button class="p-btn active" onclick="setPortions(1, this)">20 шт.</button>
+    <button class="p-btn" onclick="setPortions(1.5, this)">30 шт.</button>
+  </div>
+
+  <div class="list-header">
+    <h2>Ингредиенты</h2>
+    <span>отметьте готовое</span>
+  </div>
+
+  <div class="list" id="ing-list"></div>
+  
+  <button class="start-btn" onclick="startCooking()">Приготовить по шагам</button>
+</div>
+
+<div id="cook">
+  <div class="top-bar">
+    <span class="badge" id="step-badge">Шаг 1 из 6</span>
+    <div class="mic-pill" id="mic-pill"><div class="dot"></div><span id="mic-text">Скажите «Дальше»</span></div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="info-tag" id="stage-tag">Подготовка</div>
+    <button class="replay-btn" onclick="replayAnim()">↻</button>
+    <canvas id="scene" width="760" height="450"></canvas>
+  </div>
+
+  <div class="text-box">
+    <div class="step-title" id="s-title"></div>
+    <div class="step-desc" id="s-desc"></div>
+    <div class="timer-box" id="timer-box" onclick="toggleTimer()">⏱ Таймер: 12:00</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-prev" onclick="changeStep(-1)">Назад</button>
+    <button class="btn btn-next" onclick="changeStep(1)" id="next-btn">Дальше</button>
+  </div>
+</div>
+<script>
+let mult = 1, current = 0, recognition, timerInterval = null, secondsLeft = 720;
+let animStart = 0, animFrame;
+
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeInOutQuad = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+const baseIngs = [
+  { name: "Мука пшеничная", val: 350, unit: "г" },
+  { name: "Сливочное масло (мягкое)", val: 100, unit: "г" },
+  { name: "Сахар тростниковый", val: 120, unit: "г" },
+  { name: "Мёд густой", val: 80, unit: "г" },
+  { name: "Яйцо куриное", val: 1, unit: "шт." },
+  { name: "Какао-порошок", val: 2, unit: "ст. л." },
+  { name: "Имбирь и корица (поровну)", val: 2, unit: "ч. л." },
+  { name: "Мускатный орех и кардамон", val: 0.5, unit: "ч. л." },
+  { name: "Сода пищевая и щепотка соли", val: 0.5, unit: "ч. л." },
+  { name: "Глазурь (белая и красная)", val: 1, unit: "набор" }
+];
+
+function drawWoodBackground(c, w, h) {
+  let grad = c.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#3b2313'); grad.addColorStop(1, '#1f1107');
+  c.fillStyle = grad; c.fillRect(0, 0, w, h);
+
+  c.strokeStyle = 'rgba(0,0,0,0.15)'; c.lineWidth = 4;
+  for(let i=0; i<w; i+=25) {
+    c.beginPath(); c.moveTo(i, 0); c.bezierCurveTo(i+50, h/3, i-20, h/1.5, i+30, h); c.stroke();
+  }
+  
+  grad = c.createRadialGradient(w/2, 0, 50, w/2, 0, w);
+  grad.addColorStop(0, 'rgba(255,200,150,0.16)'); grad.addColorStop(1, 'transparent');
+  c.fillStyle = grad; c.fillRect(0, 0, w, h);
+}
+
+function drawShadow(c, x, y, rx, ry, alpha = 0.4) {
+  c.fillStyle = `rgba(0,0,0,${alpha})`;
+  c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill();
+}
+
+function drawRealisticWhisk(c, x, y, rot) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+
+  let handleGrad = c.createLinearGradient(-8, -95, 8, -95);
+  handleGrad.addColorStop(0, '#78909c');
+  handleGrad.addColorStop(0.35, '#eceff1');
+  handleGrad.addColorStop(0.7, '#90a4ae');
+  handleGrad.addColorStop(1, '#455a64');
+  c.fillStyle = handleGrad;
+  c.beginPath();
+  c.roundRect(-7, -95, 14, 80, 7);
+  c.fill();
+  c.strokeStyle = '#37474f';
+  c.lineWidth = 1.5;
+  c.stroke();
+
+  c.strokeStyle = '#b0bec5';
+  c.lineWidth = 2.5;
+  c.beginPath();
+  c.arc(0, -98, 5, 0, Math.PI * 2);
+  c.stroke();
+
+  c.fillStyle = '#546e7a';
+  c.beginPath();
+  c.roundRect(-8, -20, 16, 12, 3);
+  c.fill();
+
+  const loops = new Array(18, 12, 6);
+  loops.forEach((rx, idx) => {
+    c.strokeStyle = idx % 2 === 0 ? '#cfd8dc' : '#90a4ae';
+    c.lineWidth = 2.4;
+    c.beginPath();
+    c.moveTo(0, -10);
+    c.bezierCurveTo(-rx * 1.4, 25, -rx * 1.3, 68, 0, 72);
+    c.bezierCurveTo(rx * 1.3, 68, rx * 1.4, 25, 0, -10);
+    c.stroke();
+  });
+
+  c.strokeStyle = 'rgba(255,255,255,0.85)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(-4, -4);
+  c.bezierCurveTo(-24, 24, -22, 58, -4, 68);
+  c.stroke();
+
+  c.restore();
+}
+
+function traceGingerbreadPath(c, scaleX = 1, scaleY = 1) {
+  c.save();
+  c.scale(scaleX, scaleY);
+  c.beginPath();
+  c.moveTo(-12, -14);
+  c.bezierCurveTo(-24, -18, -24, -48, 0, -48);
+  c.bezierCurveTo(24, -48, 24, -18, 12, -14);
+  c.lineTo(34, -14);
+  c.bezierCurveTo(44, -14, 44, 4, 34, 4);
+  c.lineTo(16, 4);
+  c.lineTo(24, 42);
+  c.bezierCurveTo(26, 52, 8, 54, 6, 44);
+  c.lineTo(0, 22);
+  c.lineTo(-6, 44);
+  c.bezierCurveTo(-8, 54, -26, 52, -24, 42);
+  c.lineTo(-16, 4);
+  c.lineTo(-34, 4);
+  c.bezierCurveTo(-44, 4, -44, -14, -34, -14);
+  c.closePath();
+  c.restore();
+}
+
+function drawGingerbreadMan(c, x, y, scale, state, perspectiveY = 1, decorAlpha = 1) {
+  c.save();
+  c.translate(x, y);
+  c.scale(scale, scale);
+
+  if (state !== 'raw_flat') {
+    drawShadow(c, 0, 52 * perspectiveY, 34, 10 * perspectiveY);
+  }
+
+  const bodyGrad = c.createRadialGradient(-10, -18 * perspectiveY, 5, 0, 0, 58);
+  if (state === 'baked' || state === 'decorated') {
+    bodyGrad.addColorStop(0, '#c8773c');
+    bodyGrad.addColorStop(0.7, '#944718');
+    bodyGrad.addColorStop(1, '#632b0a');
+  } else {
+    bodyGrad.addColorStop(0, '#dfb88f');
+    bodyGrad.addColorStop(1, '#b58456');
+  }
+
+  c.fillStyle = bodyGrad;
+  traceGingerbreadPath(c, 1, perspectiveY);
+  c.fill();
+
+  c.strokeStyle = (state === 'baked' || state === 'decorated') ? '#542206' : '#8c5c32';
+  c.lineWidth = 2.5;
+  c.stroke();
+
+  if (state === 'baked' || state === 'decorated') {
+    c.fillStyle = 'rgba(255, 210, 165, 0.22)';
+    c.beginPath();
+    c.ellipse(-8, -36 * perspectiveY, 9, 5 * perspectiveY, -0.4, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  if (state === 'decorated' && decorAlpha > 0) {
+    c.save();
+    c.globalAlpha = decorAlpha;
+    c.scale(1, perspectiveY);
+    c.strokeStyle = '#fffaf4';
+    c.lineWidth = 3.5;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+
+    c.beginPath(); c.moveTo(-33, -11); c.quadraticCurveTo(-29, -5, -33, 1); c.stroke();
+    c.beginPath(); c.moveTo(33, -11); c.quadraticCurveTo(29, -5, 33, 1); c.stroke();
+
+    c.beginPath(); c.moveTo(-21, 38); c.quadraticCurveTo(-15, 33, -9, 39); c.stroke();
+    c.beginPath(); c.moveTo(9, 39); c.quadraticCurveTo(15, 33, 21, 38); c.stroke();
+
+    c.fillStyle = '#fffaf4';
+    c.beginPath(); c.arc(-7, -33, 3.2, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(7, -33, 3.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3b1806';
+    c.beginPath(); c.arc(-7, -33, 1.5, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(7, -33, 1.5, 0, Math.PI * 2); c.fill();
+
+    c.strokeStyle = '#fffaf4';
+    c.lineWidth = 2.8;
+    c.beginPath(); c.arc(0, -26, 8, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+
+    c.fillStyle = '#d63031';
+    c.beginPath();
+    c.moveTo(0, -14); c.lineTo(-9, -19); c.lineTo(-9, -9); c.closePath();
+    c.moveTo(0, -14); c.lineTo(9, -19); c.lineTo(9, -9); c.closePath();
+    c.fill();
+    c.beginPath(); c.arc(0, -14, 2.5, 0, Math.PI * 2); c.fill();
+
+    const btnY = new Array(-1, 10);
+    btnY.forEach(py => {
+      c.fillStyle = '#fffaf4';
+      c.beginPath(); c.arc(0, py, 4.5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#d63031';
+      c.beginPath(); c.arc(0, py, 3, 0, Math.PI * 2); c.fill();
+    });
+    c.restore();
+  }
+
+  c.restore();
+}
+function drawHero() {
+  const c = document.getElementById('heroCanvas').getContext('2d');
+  c.clearRect(0, 0, 680, 300);
+  drawWoodBackground(c, 680, 300);
+  
+  drawShadow(c, 340, 245, 260, 30);
+  c.fillStyle = '#fdfaf6'; c.beginPath(); c.ellipse(340, 235, 250, 35, 0, 0, Math.PI*2); c.fill();
+  c.strokeStyle = '#e6d5c1'; c.lineWidth = 4; c.stroke();
+
+  drawGingerbreadMan(c, 235, 195, 1.05, 'decorated');
+  drawGingerbreadMan(c, 445, 198, 1.05, 'decorated');
+  drawGingerbreadMan(c, 340, 175, 1.18, 'decorated');
+}
+
+function renderIngredients() {
+  document.getElementById('ing-list').innerHTML = baseIngs.map((i) => {
+    let amount = Math.round(i.val * mult * 10) / 10;
+    let unit = i.unit;
+
+    if (i.name.includes("Яйцо")) {
+      unit = "";
+      if (mult === 0.5) amount = "1 желток";
+      else if (mult === 1) amount = "1 шт.";
+      else amount = "1 яйцо + 1 желток";
+    } else if ((i.name.includes("Сода") || i.name.includes("Мускатный")) && mult === 1.5) {
+      amount = "¾";
+    } else if (i.name.includes("Глазурь")) {
+      unit = mult === 1 ? "набор" : "набора";
+    }
+
+    return `
+      <div class="item" onclick="this.classList.toggle('checked')">
+        <div class="item-left">
+          <div class="checkbox">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span>${i.name}</span>
+        </div>
+        <b>${amount} ${unit}</b>
+      </div>
+    `;
+  }).join('');
+}
+
+function setPortions(m, btn) {
+  mult = m;
+  document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderIngredients();
+  if (document.getElementById('cook').classList.contains('active')) renderStep();
+}
+
+function getSteps() {
+  const flour = Math.round(350 * mult);
+  const butter = Math.round(100 * mult);
+  const sugar = Math.round(120 * mult);
+  const honey = Math.round(80 * mult);
+  const cocoa = Math.round(2 * mult * 10) / 10;
+  const mainSpices = Math.round(2 * mult * 10) / 10;
+  const smallSpices = mult === 1.5 ? "¾" : (Math.round(0.5 * mult * 10) / 10);
+  
+  let eggText = "1 яйцо";
+  if (mult === 0.5) eggText = "1 яичный желток";
+  if (mult === 1.5) eggText = "1 целое яйцо и 1 желток";
+
+  return [
+    { 
+      tag: `Замес: ~6.5 сек`, 
+      title: "1. По очереди замешиваем тесто", 
+      desc: `Взбейте ${butter} г мягкого масла со ${sugar} г сахара. Вмешайте ${eggText} и ${honey} г мёда. Всыпьте ${cocoa} ст. л. какао, ${mainSpices} ч. л. имбиря с корицей, ${smallSpices} ч. л. мускатного ореха с кардамоном, ${smallSpices} ч. л. соды со щепоткой соли и ${flour} г муки.` 
+    },
+    { 
+      tag: `Охлаждение: 30 мин`, 
+      title: "2. Убираем в пакет и холодильник", 
+      desc: `Соберите тесто в шар, уберите в зип-пакет, закройте бегунок и положите в холодильник (+4 °C) на 30 минут, чтобы оно стало плотным и не рвалось.` 
+    },
+    { 
+      tag: `Раскатка: 5 мм`, 
+      title: "3. Раскатываем пласт", 
+      desc: `Достаньте охлаждённое тесто, слегка присыпьте стол мукой и раскатайте скалкой в ровный пласт толщиной около 5 мм.` 
+    },
+    { 
+      tag: `Формочки`, 
+      title: "4. Вырезаем человечков", 
+      desc: `Вдавите формочку в тесто и аккуратно уберите лишние обрезки вокруг фигурок.` 
+    },
+    { 
+      tag: "180 °C • 12 минут", 
+      title: "5. Выпекаем до румянца", 
+      desc: `Переложите человечков на противень с пергаментом. Выпекайте при 180 °C ровно 12 минут.` 
+    },
+    { 
+      tag: `Украшение`, 
+      title: "6. Рисуем глазурью", 
+      desc: `Дайте пряникам полностью остыть. Белой глазурью нарисуйте волнистые манжеты, глаза и улыбку, а красной — бантик и пуговицы.` 
+    }
+  ];
+}
+// ---------- ГЛАВНЫЙ РЕНДЕР СЦЕНЫ ----------
+function renderCanvas(now) {
+  const c = document.getElementById('scene').getContext('2d');
+  const t = Math.min((now - animStart) / 1000, 7.2);
+  const w = 760, h = 450;
+  c.clearRect(0, 0, w, h);
+  drawWoodBackground(c, w, h);
+
+  if (current === 0) {
+    // ШАГ 1: ПОСЛЕДОВАТЕЛЬНАЯ АНИМАЦИЯ ВСЕХ ИНГРЕДИЕНТОВ
+    const bowlX = 520, bowlY = 275;
+
+    // Доска слева для масла
+    drawShadow(c, 165, 368, 130, 14);
+    c.fillStyle = '#9c6638';
+    c.beginPath(); c.roundRect(45, 326, 240, 38, 10); c.fill();
+    c.fillStyle = '#c48d58';
+    c.beginPath(); c.roundRect(45, 318, 240, 34, 10); c.fill();
+
+    // Задняя часть миски
+    drawShadow(c, bowlX, bowlY + 82, 160, 24);
+    c.fillStyle = '#3d1c08';
+    c.beginPath(); c.ellipse(bowlX, bowlY, 155, 28, 0, 0, Math.PI * 2); c.fill();
+
+    // Содержимое миски (накапливается по мере добавления)
+    if (t > 1.05) {
+      c.fillStyle = '#fff3b0';
+      c.beginPath(); c.ellipse(bowlX, bowlY + 6, 132, 20, 0, 0, Math.PI * 2); c.fill();
+    }
+    if (t > 1.8) {
+      const sp = clamp((t - 1.8) / 0.6, 0, 1);
+      c.fillStyle = '#e6c280';
+      c.beginPath(); c.ellipse(bowlX, bowlY + 6, 135 * sp, 21 * sp, 0, 0, Math.PI * 2); c.fill();
+    }
+    if (t > 2.85) {
+      c.fillStyle = '#ffb300';
+      c.beginPath(); c.ellipse(bowlX, bowlY + 5, 45, 11, 0, 0, Math.PI * 2); c.fill();
+    }
+    if (t > 3.75) {
+      const hp = clamp((t - 3.75) / 0.6, 0, 1);
+      c.fillStyle = '#d98218';
+      c.beginPath(); c.ellipse(bowlX, bowlY + 5, 115 * hp, 18 * hp, 0, 0, Math.PI * 2); c.fill();
+    }
+    if (t > 4.7) {
+      const cp = clamp((t - 4.7) / 0.5, 0, 1);
+      c.fillStyle = '#633316';
+      c.beginPath(); c.ellipse(bowlX, bowlY + 5, 138 * cp, 21 * cp, 0, 0, Math.PI * 2); c.fill();
+    }
+    if (t > 5.5) {
+      const fp = clamp((t - 5.5) / 0.6, 0, 1);
+      c.fillStyle = t > 6.3 ? '#9c5a2c' : '#e8d5bc';
+      c.beginPath(); c.ellipse(bowlX, bowlY + 5, 150 * fp, 23 * fp, 0, 0, Math.PI * 2); c.fill();
+    }
+
+    // 1. МАСЛО + НОЖ (0.0 - 1.3 сек)
+    const cutDone = t >= 0.45;
+    const butterW = cutDone ? 95 : 130;
+    let bGrad = c.createLinearGradient(85, 265, 85, 322);
+    bGrad.addColorStop(0, '#fff6bd'); bGrad.addColorStop(1, '#e8c148');
+    c.fillStyle = bGrad; c.strokeStyle = '#cca229'; c.lineWidth = 2;
+    c.beginPath(); c.roundRect(85, 265, butterW, 56, 7); c.fill(); c.stroke();
+
+    // Нож режет (0.0 - 0.65 сек)
+    if (t < 0.75) {
+      const chop = Math.sin(clamp(t / 0.55, 0, 1) * Math.PI) * 65;
+      c.save();
+      c.translate(182, 185 + chop);
+      c.fillStyle = '#cfd8dc'; c.strokeStyle = '#546e7a'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(14, 0); c.lineTo(14, 82); c.quadraticCurveTo(14, 96, 0, 96); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#4a2811';
+      c.beginPath(); c.roundRect(-2, -44, 18, 46, 5); c.fill();
+      c.restore();
+    }
+
+    // Отрезанный кусок масла летит по дуге в миску (0.45 - 1.15 сек)
+    if (cutDone && t < 1.15) {
+      const p = easeInOutQuad((t - 0.45) / 0.7);
+      const mx = 198 + p * 322;
+      const my = 290 - Math.sin(p * Math.PI) * 145 + p * 5;
+      c.save();
+      c.translate(mx, my);
+      c.rotate(p * Math.PI * 1.6);
+      c.fillStyle = '#fae17d'; c.strokeStyle = '#cca229'; c.lineWidth = 2;
+      c.beginPath(); c.roundRect(-16, -26, 32, 52, 5); c.fill(); c.stroke();
+      c.restore();
+    }
+
+    // 2. СТАКАН С САХАРОМ (1.15 - 2.35 сек)
+    if (t >= 1.15 && t < 2.35) {
+      const lt = t - 1.15;
+      const enter = easeOutCubic(clamp(lt / 0.35, 0, 1));
+      const exit = lt > 0.9 ? easeInOutQuad((lt - 0.9) / 0.3) : 0;
+      const tilt = lt > 0.35 && lt < 0.95 ? Math.sin(((lt - 0.35) / 0.6) * Math.PI) * 1.15 : 0;
+
+      const gx = 370 + enter * 85 + exit * 120;
+      const gy = 95 + enter * 45 - exit * 80;
+
+      c.save();
+      c.globalAlpha = 1 - exit;
+      c.translate(gx, gy);
+      c.rotate(tilt);
+
+      // Стакан
+      c.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      c.strokeStyle = '#90a4ae'; c.lineWidth = 2.5;
+      c.beginPath(); c.roundRect(-24, -36, 48, 72, 6); c.fill(); c.stroke();
+      // Тростниковый сахар внутри
+      c.fillStyle = '#d7a86e';
+      c.fillRect(-21, -8, 42, 41);
+      c.restore();
+
+      // Сыплющийся сахар
+      if (tilt > 0.5) {
+        c.fillStyle = '#e6be8a';
+        for (let i = 0; i < 12; i++) {
+          const sy = 155 + ((lt * 260 + i * 17) % 120);
+          c.beginPath(); c.arc(495 + (i % 4) * 8, sy, 2.5, 0, Math.PI * 2); c.fill();
+        }
+      }
+    }
+
+    // 3. ЯЙЦА (зависит от mult: 0.5 -> 1 желток, 1 -> 1 яйцо, 1.5 -> 1 яйцо + 1 желток)
+    if (t >= 2.25 && t < 3.45) {
+      const lt = t - 2.25;
+      const crack = lt > 0.35 ? easeOutCubic(clamp((lt - 0.35) / 0.3, 0, 1)) : 0;
+      const fade = lt > 0.9 ? 1 - (lt - 0.9) / 0.3 : 1;
+
+      const eggPositions = mult === 1.5 ? new Array(485, 555) : new Array(520);
+      eggPositions.forEach((ex, idx) => {
+        const isOnlyYolk = (mult === 0.5) || (mult === 1.5 && idx === 1);
+
+        // Падающее содержимое (желток или целое яйцо)
+        if (crack > 0.2 && lt < 0.95) {
+          const dropP = (lt - 0.35) / 0.6;
+          const dy = 145 + dropP * 130;
+          if (!isOnlyYolk) {
+            c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            c.beginPath(); c.ellipse(ex, dy + 4, 22, 13, 0, 0, Math.PI * 2); c.fill();
+          }
+          c.fillStyle = '#ffb300';
+          c.beginPath(); c.arc(ex, dy, 11, 0, Math.PI * 2); c.fill();
+        }
+
+        // Половинки скорлупы
+        c.save();
+        c.globalAlpha = fade;
+        c.translate(ex - crack * 26, 130 - crack * 8);
+        c.rotate(-crack * 0.6);
+        c.fillStyle = '#f7e6d4'; c.strokeStyle = '#bfa58a'; c.lineWidth = 2;
+        c.beginPath(); c.arc(0, 0, 20, Math.PI * 0.5, Math.PI * 1.5); c.closePath(); c.fill(); c.stroke();
+        c.restore();
+
+        c.save();
+        c.globalAlpha = fade;
+        c.translate(ex + crack * 26, 130 - crack * 8);
+        c.rotate(crack * 0.6);
+        c.fillStyle = '#f7e6d4'; c.strokeStyle = '#bfa58a'; c.lineWidth = 2;
+        c.beginPath(); c.arc(0, 0, 20, -Math.PI * 0.5, Math.PI * 0.5); c.closePath(); c.fill(); c.stroke();
+        c.restore();
+      });
+    }
+    // 4. БАНКА С МЁДОМ + ОТЛЕТАЮЩАЯ КРЫШКА (3.35 - 4.55 сек)
+    if (t >= 3.35 && t < 4.55) {
+      const lt = t - 3.35;
+      const enter = easeOutCubic(clamp(lt / 0.3, 0, 1));
+      const lidOff = clamp((lt - 0.2) / 0.35, 0, 1);
+      const tilt = lt > 0.35 && lt < 0.95 ? Math.sin(((lt - 0.35) / 0.6) * Math.PI) * 1.1 : 0;
+      const exit = lt > 0.95 ? (lt - 0.95) / 0.25 : 0;
+
+      const jx = 400 + enter * 55 + exit * 120;
+      const jy = 125 - exit * 70;
+
+      // Струя мёда
+      if (tilt > 0.55) {
+        c.strokeStyle = '#e0890b';
+        c.lineWidth = 10; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(492, 145); c.lineTo(510, 275); c.stroke();
+      }
+
+      c.save();
+      c.globalAlpha = 1 - exit;
+      c.translate(jx, jy);
+      c.rotate(tilt);
+
+      // Стеклянная банка
+      c.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      c.strokeStyle = '#90a4ae'; c.lineWidth = 2.5;
+      c.beginPath(); c.roundRect(-28, -32, 56, 68, 12); c.fill(); c.stroke();
+      // Мёд внутри
+      c.fillStyle = '#e0890b';
+      c.beginPath(); c.roundRect(-24, -6, 48, 38, 8); c.fill();
+
+      // Крышка (отлетает вверх и в сторону)
+      c.save();
+      c.translate(lidOff * 28, -36 - lidOff * 42);
+      c.rotate(lidOff * 0.9);
+      c.fillStyle = '#d84315';
+      c.beginPath(); c.roundRect(-30, -8, 60, 12, 4); c.fill();
+      c.restore();
+
+      c.restore();
+    }
+
+    // 5. БАНКА С КАКАО И СПЕЦИЯМИ + КРЫШКА (4.45 - 5.55 сек)
+    if (t >= 4.45 && t < 5.55) {
+      const lt = t - 4.45;
+      const enter = easeOutCubic(clamp(lt / 0.25, 0, 1));
+      const lidOff = clamp((lt - 0.15) / 0.3, 0, 1);
+      const tilt = lt > 0.3 && lt < 0.85 ? Math.sin(((lt - 0.3) / 0.55) * Math.PI) * 1.2 : 0;
+      const exit = lt > 0.85 ? (lt - 0.85) / 0.25 : 0;
+
+      const cx = 410 + enter * 50 + exit * 120;
+      const cy = 120 - exit * 70;
+
+      if (tilt > 0.55) {
+        for (let i = 0; i < 14; i++) {
+          c.fillStyle = i % 3 === 0 ? '#b85d19' : '#4e2711';
+          const py = 155 + ((lt * 290 + i * 19) % 120);
+          c.beginPath(); c.arc(498 + (i % 4) * 7, py, 2.8, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      c.save();
+      c.globalAlpha = 1 - exit;
+      c.translate(cx, cy);
+      c.rotate(tilt);
+
+      // Баночка какао
+      c.fillStyle = '#6d4c41';
+      c.strokeStyle = '#3e2723'; c.lineWidth = 2.5;
+      c.beginPath(); c.roundRect(-25, -34, 50, 68, 8); c.fill(); c.stroke();
+      c.fillStyle = '#d7ccc8';
+      c.fillRect(-23, -12, 46, 24);
+
+      // Крышка
+      c.save();
+      c.translate(lidOff * 25, -38 - lidOff * 38);
+      c.rotate(lidOff * 0.8);
+      c.fillStyle = '#ffd54f';
+      c.beginPath(); c.roundRect(-27, -7, 54, 11, 4); c.fill();
+      c.restore();
+
+      c.restore();
+    }
+
+    // 6. ПАКЕТ С МУКОЙ (5.45 - 6.45 сек)
+    if (t >= 5.45 && t < 6.45) {
+      const lt = t - 5.45;
+      const tilt = lt > 0.2 && lt < 0.8 ? Math.sin(((lt - 0.2) / 0.6) * Math.PI) * 0.95 : 0;
+      const exit = lt > 0.8 ? (lt - 0.8) / 0.2 : 0;
+
+      if (tilt > 0.45) {
+        c.fillStyle = '#fffdf9';
+        for (let i = 0; i < 18; i++) {
+          const fy = 155 + ((lt * 310 + i * 21) % 120);
+          c.beginPath(); c.arc(495 + (i % 5) * 8, fy, 3, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      c.save();
+      c.globalAlpha = 1 - exit;
+      c.translate(455 + exit * 110, 105 - exit * 60);
+      c.rotate(tilt);
+
+      // Бумажный пакет муки
+      c.fillStyle = '#f5efe6';
+      c.strokeStyle = '#bcaaa4'; c.lineWidth = 2.5;
+      c.beginPath(); c.roundRect(-32, -40, 64, 80, 6); c.fill(); c.stroke();
+      c.fillStyle = '#d84315';
+      c.fillRect(-30, -8, 60, 22);
+      c.fillStyle = '#fff';
+      c.font = 'bold 13px sans-serif';
+      c.textAlign = 'center';
+      c.fillText('МУКА', 0, 7);
+
+      c.restore();
+    }
+
+    // 7. СТАЛЬНОЙ ВЕНЧИК ВЗБИВАЕТ (от 6.2 сек)
+    if (t >= 6.2) {
+      const enter = easeOutCubic(clamp((t - 6.2) / 0.3, 0, 1));
+      const swingX = Math.sin((t - 6.2) * 14) * 45 * enter;
+      const rot = Math.sin((t - 6.2) * 14) * 0.22 * enter;
+      drawRealisticWhisk(c, bowlX + swingX, 125 + enter * 85, rot);
+    }
+
+    // Передняя стенка миски
+    let g = c.createLinearGradient(bowlX - 155, bowlY, bowlX + 155, bowlY + 100);
+    g.addColorStop(0, '#fdfcfb'); g.addColorStop(0.5, '#e8dacb'); g.addColorStop(1, '#b8a18d');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(bowlX - 155, bowlY);
+    c.bezierCurveTo(bowlX - 165, bowlY + 115, bowlX + 165, bowlY + 115, bowlX + 155, bowlY);
+    c.bezierCurveTo(bowlX + 105, bowlY + 28, bowlX - 105, bowlY + 28, bowlX - 155, bowlY);
+    c.fill(); c.strokeStyle = '#6e4226'; c.lineWidth = 3.5; c.stroke();
+  } else if (current === 1) {
+    // ШАГ 2: ТЕСТО В ЗИП-ПАКЕТ -> ЗАКРЫТИЕ БЕГУНКА -> ОТКРЫТИЕ ХОЛОДИЛЬНИКА -> ПОЛЕТ ВНУТРЬ -> ДИСПЛЕЙ
+    c.fillStyle = '#c9a67d'; c.fillRect(0, 355, 760, 95);
+
+    const fx = 465, fy = 65, fw = 235, fh = 325;
+
+    drawShadow(c, fx + fw / 2, fy + fh + 6, fw * 0.52, 14);
+    let fridgeGrad = c.createLinearGradient(fx, fy, fx + fw, fy + fh);
+    fridgeGrad.addColorStop(0, '#f5f7fa');
+    fridgeGrad.addColorStop(1, '#cfd8dc');
+    c.fillStyle = fridgeGrad;
+    c.beginPath(); c.roundRect(fx, fy, fw, fh, 18); c.fill();
+    c.strokeStyle = '#90a4ae'; c.lineWidth = 3; c.stroke();
+
+    let doorOpen = 0;
+    if (t >= 2.1 && t < 2.6) doorOpen = easeOutCubic((t - 2.1) / 0.5);
+    else if (t >= 2.6 && t < 3.8) doorOpen = 1;
+    else if (t >= 3.8 && t < 4.3) doorOpen = 1 - easeInOutQuad((t - 3.8) / 0.5);
+
+    if (doorOpen > 0.02) {
+      c.save();
+      c.beginPath(); c.roundRect(fx + 12, fy + 12, fw - 24, fh - 24, 12); c.clip();
+      c.fillStyle = '#fff9e6';
+      c.fillRect(fx + 12, fy + 12, fw - 24, fh - 24);
+      c.fillStyle = 'rgba(144, 202, 249, 0.55)';
+      c.fillRect(fx + 16, fy + 120, fw - 32, 8);
+      c.fillRect(fx + 16, fy + 225, fw - 32, 8);
+      c.restore();
+    }
+
+    const drawZipBag = (bx, by, scale, doughOffsetY, zipProgress) => {
+      c.save();
+      c.translate(bx, by);
+      c.scale(scale, scale);
+
+      c.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      c.beginPath(); c.roundRect(-52, -62, 104, 124, 12); c.fill();
+
+      c.save();
+      c.translate(0, 12 + doughOffsetY);
+      let dGrad = c.createRadialGradient(-10, -10, 4, 0, 0, 38);
+      dGrad.addColorStop(0, '#c47b43');
+      dGrad.addColorStop(1, '#7a3e16');
+      c.fillStyle = dGrad;
+      c.beginPath(); c.ellipse(0, 0, 38, 30, 0, 0, Math.PI * 2); c.fill();
+      c.restore();
+
+      c.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      c.strokeStyle = '#90a4ae';
+      c.lineWidth = 2.5;
+      c.beginPath(); c.roundRect(-52, -62, 104, 124, 12); c.fill(); c.stroke();
+
+      c.fillStyle = 'rgba(255, 193, 7, 0.35)';
+      c.fillRect(-48, -48, 96, 8);
+
+      const sliderX = -46 + zipProgress * 92;
+      c.strokeStyle = '#ff8f00';
+      c.lineWidth = 3.5;
+      c.beginPath(); c.moveTo(-46, -44); c.lineTo(sliderX, -44); c.stroke();
+
+      c.fillStyle = '#e65100';
+      c.beginPath(); c.roundRect(sliderX - 6, -51, 12, 14, 3); c.fill();
+      c.fillStyle = '#fff';
+      c.fillRect(sliderX - 2, -48, 4, 8);
+
+      c.restore();
+    };
+
+    if (t < 3.6) {
+      const dropP = easeOutCubic(clamp(t / 0.9, 0, 1));
+      const doughY = -125 * (1 - dropP);
+      const zipP = easeInOutQuad(clamp((t - 0.9) / 1.1, 0, 1));
+      const flyP = easeInOutQuad(clamp((t - 2.6) / 1.0, 0, 1));
+
+      const bagX = 230 + flyP * (fx + fw * 0.5 - 230);
+      const bagY = 275 - Math.sin(flyP * Math.PI) * 65 - flyP * 55;
+      const bagScale = 1 - flyP * 0.32;
+
+      drawZipBag(bagX, bagY, bagScale, doughY, zipP);
+    } else if (doorOpen > 0.05) {
+      drawZipBag(fx + fw * 0.5, 220, 0.68, 0, 1);
+    }
+
+    const doorW = fw * (1 - doorOpen * 0.88);
+    c.save();
+    let doorGrad = c.createLinearGradient(fx + fw - doorW, fy, fx + fw, fy);
+    doorGrad.addColorStop(0, doorOpen > 0.1 ? '#cfd8dc' : '#ffffff');
+    doorGrad.addColorStop(1, '#e1e8ed');
+    c.fillStyle = doorGrad;
+    c.strokeStyle = '#90a4ae';
+    c.lineWidth = 3;
+    c.beginPath(); c.roundRect(fx + fw - doorW, fy, doorW, fh, 18); c.fill(); c.stroke();
+
+    if (doorOpen < 0.35) {
+      c.globalAlpha = 1 - doorOpen / 0.35;
+
+      const dx = fx + 28, dy = fy + 38, dw = fw - 56, dh = 108;
+      c.fillStyle = '#141a21';
+      c.beginPath(); c.roundRect(dx, dy, dw, dh, 14); c.fill();
+      c.strokeStyle = '#37474f'; c.lineWidth = 2; c.stroke();
+
+      let scrGlow = c.createRadialGradient(dx + dw/2, dy + dh/2, 10, dx + dw/2, dy + dh/2, dw*0.6);
+      scrGlow.addColorStop(0, t >= 4.2 ? 'rgba(0, 230, 118, 0.18)' : 'rgba(79, 195, 247, 0.12)');
+      scrGlow.addColorStop(1, 'transparent');
+      c.fillStyle = scrGlow;
+      c.fillRect(dx, dy, dw, dh);
+
+      c.fillStyle = t >= 4.2 ? '#00e676' : '#81d4fa';
+      c.font = '800 28px system-ui, -apple-system, sans-serif';
+      c.textAlign = 'center';
+      c.fillText('30 минут', dx + dw / 2, dy + 46);
+
+      c.fillStyle = '#ffffff';
+      c.font = '700 22px system-ui, -apple-system, sans-serif';
+      c.fillText('+4 °C', dx + dw / 2, dy + 84);
+
+      c.fillStyle = '#b0bec5';
+      c.beginPath(); c.roundRect(fx + 14, fy + 175, 9, 85, 4); c.fill();
+    }
+    c.restore();
+
+  } else if (current === 2) {
+    // ШАГ 3: РАСКАТКА СКАЛКОЙ
+    c.fillStyle = '#d4b48c'; c.fillRect(0, 300, 760, 150);
+
+    const rollX = 380 + Math.sin(t * 4.5) * 145;
+    const rollY = 252;
+
+    const rollP = easeOutCubic(clamp(t / 2.6, 0, 1));
+    const rx = 105 + rollP * 155;
+    const ry = 52 + rollP * 32;
+    c.fillStyle = '#b87c4b';
+    c.beginPath(); c.ellipse(380, 312, rx, ry, 0, 0, Math.PI*2); c.fill();
+    c.strokeStyle = 'rgba(74, 40, 17, 0.18)'; c.lineWidth = 2.5;
+    c.beginPath(); c.ellipse(380, 312, rx - 8, ry - 6, 0, 0, Math.PI*2); c.stroke();
+
+    if (t < 3.4) {
+      c.save(); c.translate(rollX, rollY);
+      c.fillStyle = '#c49a6c'; c.beginPath(); c.roundRect(-82, -15, 164, 30, 15); c.fill();
+      c.fillStyle = '#8b5a3c';
+      c.beginPath(); c.roundRect(-96, -9, 16, 18, 5); c.fill();
+      c.beginPath(); c.roundRect(80, -9, 16, 18, 5); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(-65, -10, 130, 7);
+      c.restore();
+    }
+  } else if (current === 3) {
+    // ШАГ 4: ПЕРСПЕКТИВНЫЙ ПЛАСТ ТЕСТА -> ПОДЪЕЗД ФОРМОЧЕК -> ВЫРУБКА -> РАЗВОРОТ К КАМЕРЕ
+    c.fillStyle = '#d4b48c'; c.fillRect(0, 220, 760, 230);
+
+    const perspY = 0.52;
+    const trimFade = t > 3.1 ? 1 - easeInOutQuad(clamp((t - 3.1) / 0.8, 0, 1)) : 1;
+    const standP = t > 3.9 ? easeOutCubic(clamp((t - 3.9) / 1.0, 0, 1)) : 0;
+
+    if (trimFade > 0.01) {
+      c.save();
+      c.globalAlpha = trimFade;
+
+      c.fillStyle = 'rgba(0,0,0,0.22)';
+      c.beginPath();
+      c.moveTo(205, 252); c.lineTo(555, 252);
+      c.lineTo(625, 386); c.lineTo(135, 386);
+      c.closePath(); c.fill();
+
+      let doughGrad = c.createLinearGradient(0, 245, 0, 380);
+      doughGrad.addColorStop(0, '#c88c58');
+      doughGrad.addColorStop(1, '#a66b38');
+      c.fillStyle = doughGrad;
+      c.strokeStyle = '#854e22';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(210, 248);
+      c.lineTo(550, 248);
+      c.lineTo(618, 378);
+      c.lineTo(142, 378);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      if (t > 0.3 && t < 2.6) {
+        c.strokeStyle = 'rgba(255, 250, 244, 0.75)';
+        c.lineWidth = 2.5;
+        c.setLineDash(new Array(6, 6));
+        const centers = new Array(295, 465);
+        centers.forEach(cx => {
+          c.save();
+          c.translate(cx, 312);
+          traceGingerbreadPath(c, 1.15, 1.15 * perspY);
+          c.stroke();
+          c.restore();
+        });
+        c.setLineDash(new Array());
+      }
+      c.restore();
+    }
+
+    const stamped1 = t >= 1.45;
+    const stamped2 = t >= 2.25;
+
+    const figures = new Array(
+      { x: 295, stamped: stamped1 },
+      { x: 465, stamped: stamped2 }
+    );
+
+    figures.forEach((item) => {
+      if (!item.stamped) return;
+
+      const currentPerspY = perspY + (1 - perspY) * standP;
+      const currentY = 312 - standP * 52;
+      const currentScale = 1.15 + standP * 0.15;
+
+      c.save();
+      c.translate(item.x, currentY);
+
+      if (standP < 0.15) {
+        c.scale(currentScale, currentScale);
+        c.fillStyle = '#b57642';
+        traceGingerbreadPath(c, 1, currentPerspY);
+        c.fill();
+        c.strokeStyle = '#5c2e0e';
+        c.lineWidth = 3;
+        c.stroke();
+      } else {
+        drawGingerbreadMan(c, 0, 0, currentScale, 'raw', currentPerspY);
+      }
+      c.restore();
+    });
+
+    const animateCutter = (targetX, startTime) => {
+      if (t < startTime || t > startTime + 1.5) return;
+      const dt = t - startTime;
+
+      let cx = targetX, cy = 312, lift = 0, alpha = 1;
+
+      if (dt < 0.45) {
+        const p = easeOutCubic(dt / 0.45);
+        cx = targetX + (targetX < 380 ? -140 : 140) * (1 - p);
+        lift = 45;
+      } else if (dt < 0.85) {
+        const p = easeInOutQuad((dt - 0.45) / 0.4);
+        lift = 45 * (1 - p);
+      } else if (dt < 1.15) {
+        const p = easeOutCubic((dt - 0.85) / 0.3);
+        lift = 55 * p;
+      } else {
+        const p = easeInOutQuad((dt - 1.15) / 0.35);
+        lift = 55 + p * 80;
+        alpha = 1 - p;
+      }
+
+      c.save();
+      c.globalAlpha = alpha;
+      c.translate(cx, cy - lift);
+
+      c.strokeStyle = '#eceff1';
+      c.lineWidth = 5;
+      traceGingerbreadPath(c, 1.15, 1.15 * perspY);
+      c.stroke();
+
+      c.strokeStyle = '#607d8b';
+      c.lineWidth = 2;
+      traceGingerbreadPath(c, 1.15, 1.15 * perspY);
+      c.stroke();
+
+      c.restore();
+    };
+
+    animateCutter(295, 0.7);
+    animateCutter(465, 1.5);
+
+  } else if (current === 4) {
+    // ШАГ 5: ДУХОВКА
+    c.fillStyle = '#1a1310';
+    c.beginPath(); c.roundRect(120, 45, 520, 320, 24); c.fill();
+
+    const glow = easeOutCubic(clamp(t / 1.8, 0, 1));
+    let glowGrad = c.createRadialGradient(380, 200, 50, 380, 200, 300);
+    glowGrad.addColorStop(0, `rgba(255, 100, 20, ${0.28 + glow * 0.42})`);
+    glowGrad.addColorStop(1, 'transparent');
+    c.fillStyle = glowGrad;
+    c.beginPath(); c.roundRect(145, 70, 470, 270, 16); c.fill();
+
+    c.strokeStyle = glow > 0.5 ? '#ff5722' : '#5d4037';
+    c.lineWidth = 10; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(180, 95); c.lineTo(580, 95); c.stroke();
+
+    c.fillStyle = '#78909c'; c.fillRect(165, 320, 430, 14);
+    c.fillStyle = '#f5ebd6'; c.fillRect(185, 316, 390, 4);
+
+    const bakeP = easeInOutQuad(clamp(t / 4.2, 0, 1));
+    const state = bakeP > 0.45 ? 'baked' : 'raw';
+
+    drawGingerbreadMan(c, 290, 256 - bakeP * 4, 1.2 + bakeP * 0.08, state);
+    drawGingerbreadMan(c, 470, 256 - bakeP * 4, 1.2 + bakeP * 0.08, state);
+
+  } else if (current === 5) {
+    // ШАГ 6: УКРАШЕНИЕ ГЛАЗУРЬЮ
+    c.fillStyle = '#d4b48c'; c.fillRect(0, 345, 760, 105);
+
+    c.fillStyle = '#f7efe1';
+    c.beginPath(); c.roundRect(140, 175, 480, 160, 14); c.fill();
+
+    const decor1 = clamp((t - 0.3) / 1.5, 0, 1);
+    const decor2 = clamp((t - 2.0) / 1.5, 0, 1);
+
+    drawGingerbreadMan(c, 285, 258, 1.35, decor1 > 0 ? 'decorated' : 'baked', 1, decor1);
+    drawGingerbreadMan(c, 475, 258, 1.35, decor2 > 0 ? 'decorated' : 'baked', 1, decor2);
+
+    if (t > 0.2 && t < 3.7) {
+      const isSecond = t >= 1.9;
+      const localP = isSecond ? clamp((t - 1.9) / 1.6, 0, 1) : clamp((t - 0.2) / 1.6, 0, 1);
+      const baseX = isSecond ? 475 : 285;
+      const nx = baseX + Math.sin(localP * Math.PI * 5) * 32;
+      const ny = 205 + Math.cos(localP * Math.PI * 3) * 28;
+
+      c.save();
+      c.translate(nx, ny - 68);
+      c.rotate(-0.28);
+
+      let bagGrad = c.createLinearGradient(-22, -65, 22, 0);
+      bagGrad.addColorStop(0, '#ffffff');
+      bagGrad.addColorStop(1, '#e0e0e0');
+      c.fillStyle = bagGrad;
+      c.strokeStyle = '#bdbdbd';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(0, 58);
+      c.lineTo(24, -15);
+      c.lineTo(-24, -15);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      c.fillStyle = '#90a4ae';
+      c.beginPath();
+      c.moveTo(0, 68);
+      c.lineTo(7, 52);
+      c.lineTo(-7, 52);
+      c.closePath();
+      c.fill();
+
+      c.restore();
+    }
+  }
+
+  let vGrad = c.createRadialGradient(w / 2, h / 2, h * 0.4, w / 2, h / 2, w * 0.7);
+  vGrad.addColorStop(0, 'transparent');
+  vGrad.addColorStop(1, 'rgba(0,0,0,0.4)');
+  c.fillStyle = vGrad;
+  c.fillRect(0, 0, w, h);
+
+  if (t < 7.2) animFrame = requestAnimationFrame(renderCanvas);
+}
+
+// ---------- ЛОГИКА И ИНТЕРФЕЙС ----------
+function startCooking() {
+  document.getElementById('home').classList.add('hidden');
+  setTimeout(() => {
+    document.getElementById('home').style.display = 'none';
+    document.getElementById('cook').classList.add('active');
+    renderStep();
+    initVoice();
+  }, 400);
+}
+
+function renderStep() {
+  const list = getSteps(), s = list[current];
+  document.getElementById('step-badge').innerText = `Шаг ${current + 1} из ${list.length}`;
+  document.getElementById('stage-tag').innerText = s.tag;
+  document.getElementById('s-title').innerText = s.title;
+  document.getElementById('s-desc').innerText = s.desc;
+  document.getElementById('next-btn').innerText = current === list.length - 1 ? 'Готово!' : 'Дальше';
+
+  const timerBox = document.getElementById('timer-box');
+  if (current === 4) {
+    timerBox.style.display = 'block';
+  } else {
+    timerBox.style.display = 'none';
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerBox.innerText = "⏱ Таймер: 12:00";
+    }
+  }
+
+  replayAnim();
+  speak(`${s.title}. ${s.desc}`);
+}
+
+function replayAnim() {
+  cancelAnimationFrame(animFrame);
+  animStart = performance.now();
+  animFrame = requestAnimationFrame(renderCanvas);
+}
+
+function changeStep(dir) {
+  const list = getSteps();
+  if (current + dir >= 0 && current + dir < list.length) {
+    current += dir;
+    renderStep();
+  } else if (current + dir === list.length) {
+    speak("Приятного аппетита! Пряничные человечки готовы.");
+    setTimeout(() => location.reload(), 1800);
+  }
+}
+
+function toggleTimer() {
+  const box = document.getElementById('timer-box');
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    box.innerText = `⏱ Пауза (${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')})`;
+    return;
+  }
+  if (secondsLeft <= 0) secondsLeft = 720;
+  speak("Таймер на 12 минут запущен.");
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    const m = Math.floor(secondsLeft / 60), s = String(secondsLeft % 60).padStart(2, '0');
+    box.innerText = `⏱ Осталось: ${m}:${s}`;
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      box.innerText = "🔔 Пряники готовы!";
+      speak("Время вышло! Пора доставать пряники из духовки.");
+    }
+  }, 1000);
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ru-RU';
+  u.rate = 0.96;
+  window.speechSynthesis.speak(u);
+}
+
+function initVoice() {
+  const pill = document.getElementById('mic-pill');
+  const micText = document.getElementById('mic-text');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRec) {
+    pill.classList.add('off');
+    micText.innerText = "Голос недоступен";
+    return;
+  }
+
+  recognition = new SpeechRec();
+  recognition.lang = 'ru-RU';
+  recognition.continuous = true;
+
+  recognition.onresult = (e) => {
+    const cmd = e.results[e.results.length - 1][0].transcript.toLowerCase();
+    if (cmd.includes('дальше') || cmd.includes('вперёд') || cmd.includes('вперед')) changeStep(1);
+    if (cmd.includes('назад')) changeStep(-1);
+    if (cmd.includes('повтори')) renderStep();
+    if (cmd.includes('таймер')) toggleTimer();
+  };
+
+  recognition.onerror = () => {
+    pill.classList.add('off');
+    micText.innerText = "Микрофон выкл.";
+  };
+
+  recognition.onend = () => {
+    if (!pill.classList.contains('off')) {
+      try { recognition.start(); } catch (e) {}
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (e) {
+    pill.classList.add('off');
+    micText.innerText = "Микрофон выкл.";
+  }
+}
+
+drawHero();
+renderIngredients();
+</script>
+</body>
+</html>
+
