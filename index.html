@@ -83,6 +83,7 @@
 
   <div class="categories" id="categories">
     <button class="cat-btn active" data-cat="all" onclick="setCategory('all', this)">Все рецепты</button>
+    <button class="cat-btn" data-cat="main" onclick="setCategory('main', this)">Горячее</button>
     <button class="cat-btn" data-cat="bakery" onclick="setCategory('bakery', this)">Выпечка</button>
     <button class="cat-btn" data-cat="drinks" onclick="setCategory('drinks', this)">Напитки</button>
     <button class="cat-btn" data-cat="dessert" onclick="setCategory('dessert', this)">Десерты</button>
@@ -91,7 +92,43 @@
   </div>
 
   <div class="grid" id="recipeGrid">
-    <!-- КАРТОЧКА 1: Пряничный человечек -->
+    
+    <!-- 1. Курица по-французски -->
+    <a href="курица по-французски.html" class="recipe-card" data-category="main" data-title="курица по-французски мясо по французски запеканка сыр грибы картофель">
+      <div class="card-art">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="cheeseTop" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f7cf63"/>
+              <stop offset="0.6" stop-color="#e39d36"/>
+              <stop offset="1" stop-color="#b86b18"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="50" cy="82" rx="38" ry="9" fill="rgba(74,40,17,0.18)"/>
+          <ellipse cx="50" cy="75" rx="40" ry="12" fill="#ffffff" stroke="#d9d0c3" stroke-width="1.5"/>
+          <ellipse cx="50" cy="75" rx="30" ry="8" fill="#f6f0e6"/>
+          <path d="M 24 54 L 76 54 L 76 72 C 76 77, 24 77, 24 72 Z" fill="#ead380"/>
+          <path d="M 24 54 L 76 54 L 76 66 L 24 66 Z" fill="#e6c7a0"/>
+          <path d="M 24 54 L 76 54 L 76 60 L 24 60 Z" fill="#c99559"/>
+          <rect x="23" y="42" width="54" height="16" rx="7" fill="url(#cheeseTop)" stroke="#a85c12" stroke-width="1.2"/>
+          <ellipse cx="36" cy="49" rx="4" ry="2.2" fill="#9c4d0e" opacity="0.5"/>
+          <ellipse cx="58" cy="51" rx="5" ry="2.5" fill="#9c4d0e" opacity="0.45"/>
+          <ellipse cx="47" cy="46" rx="3.5" ry="1.8" fill="#fff2b2" opacity="0.75"/>
+          <ellipse cx="43" cy="49" rx="4.5" ry="2" fill="#4f9a4a" transform="rotate(-20, 43, 49)"/>
+          <ellipse cx="53" cy="48" rx="4.5" ry="2" fill="#3f823a" transform="rotate(25, 53, 48)"/>
+        </svg>
+      </div>
+      <div class="card-content">
+        <div class="card-tags">
+          <span class="card-tag">Горячее</span>
+        </div>
+        <div class="marquee-wrap"><div class="card-title">Курица по-французски</div></div>
+        <div class="marquee-wrap"><div class="card-desc">Нежная курица с луком, грибами и картофелем под румяной сырной корочкой.</div></div>
+      </div>
+      <div class="card-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </a>
+
+    <!-- 2. Пряничный человечек -->
     <a href="пряничный человечек.html" class="recipe-card" data-category="bakery dessert" data-title="пряничный человечек имбирный пряник">
       <div class="card-art">
         <svg viewBox="0 0 100 100">
@@ -130,7 +167,7 @@
       <div class="card-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
     </a>
 
-    <!-- КАРТОЧКА 2: Королевская глазурь -->
+    <!-- 3. Королевская глазурь -->
     <a href="глазурь.html" class="recipe-card" data-category="decor dessert quick" data-title="королевская глазурь айсинг белая красная">
       <div class="card-art">
         <svg viewBox="0 0 100 100">
@@ -160,7 +197,8 @@
       </div>
       <div class="card-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
     </a>
-    <!-- КАРТОЧКА 3: Густой горячий шоколад -->
+
+    <!-- 4. Густой горячий шоколад -->
     <a href="горячий шоколад.html" class="recipe-card" data-category="drinks dessert quick" data-title="густой горячий шоколад какао маршмеллоу">
       <div class="card-art">
         <svg viewBox="0 0 100 100">
@@ -185,7 +223,7 @@
       <div class="card-arrow"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
     </a>
 
-    <!-- КАРТОЧКА 4: Пряное медовое печенье -->
+    <!-- 5. Пряное медовое печенье -->
     <a href="пряное медовое печенье.html" class="recipe-card" data-category="bakery dessert" data-title="пряное медовое печенье">
       <div class="card-art">
         <svg viewBox="0 0 100 100">
@@ -227,7 +265,6 @@
 
   <p class="hint-bar">Зажмите карточку рецепта, чтобы прочитать длинное описание целиком</p>
 </div>
-
 <script>
   let currentCategory = 'all';
 
@@ -260,7 +297,7 @@
     document.getElementById('emptyState').style.display = visibleCount === 0 ? 'block' : 'none';
   }
 
-  // Бегущая строка при удержании карточки (едет влево до конца, пауза, повтор)
+  // Бегущая строка при удержании карточки
   let holdTimer = null;
   let activeCard = null;
   let marqueeRaf = null;
